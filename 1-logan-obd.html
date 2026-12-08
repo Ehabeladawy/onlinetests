@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>قارئ أعطال لوجان - OBD</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--tx:#f1f5f9;--mut:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--acc:#38bdf8;--line:#334155}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;font-size:16px}
+.wrap{max-width:920px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:6px 0}
+h2{font-size:17px;margin:10px 0 8px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;border:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--acc);color:#04202e;font-weight:700}
+button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+button.danger{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;background:var(--card2);border:1px solid var(--line)}
+.pill.ok{background:#14532d;border-color:#166534}.pill.bad{background:#7f1d1d;border-color:#991b1b}.pill.warn{background:#78350f;border-color:#92400e}
+#status{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--card2);border-inline-start:5px solid var(--acc)}
+#status.ok{border-color:var(--ok)}#status.bad{border-color:var(--bad)}#status.warn{border-color:var(--warn)}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);padding:10px 4px}
+.tabs button.on{background:var(--acc);color:#04202e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative;overflow:hidden}
+.g .l{color:var(--mut);font-size:13px}
+.g .v{font-size:26px;font-weight:700;direction:ltr;text-align:right;white-space:nowrap}
+.g .u{font-size:13px;color:var(--mut);font-weight:400;margin-inline-start:4px}
+.g.n .v{color:#475569}
+.bar{height:6px;background:var(--card2);border-radius:4px;margin-top:6px;overflow:hidden;direction:ltr}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.g.w .v{color:var(--warn)}.g.b .v{color:var(--bad)}
+.big .v{font-size:34px}
+@media(max-width:520px){.big{grid-template-columns:1fr 1fr}.big .v{font-size:28px}.grid{grid-template-columns:1fr 1fr}h1{font-size:18px}}
+.note{background:#1c2a3f;border:1px solid #2b4a6b;border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
+.simb{background:#78350f;color:#fff;padding:8px 12px;border-radius:10px;margin:8px 0;font-weight:700;display:none}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+ol,ul{margin:6px 0;padding-inline-start:22px}
+.dtc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card2)}
+.dtc .c{font-size:20px;font-weight:800;direction:ltr;display:block;text-align:right;color:var(--warn)}
+.dtc .cat{color:var(--mut);font-size:13px}
+.dtc .nt{color:var(--mut);font-style:italic}
+textarea{width:100%;height:170px;background:#0b1220;color:#9fe;border:1px solid var(--line);border-radius:8px;direction:ltr;font-family:monospace;font-size:12px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:2px solid var(--bad);border-radius:14px;padding:16px;max-width:480px;width:100%}
+.hide{display:none!important}
+label.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+label.chk input{width:22px;height:22px;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🚗 قارئ أعطال وبيانات السيارة (لوجان 2013) <span class="pill" id="ver"></span></h1>
+<div class="card">
+  <div class="row">
+    <button id="btnConnect">🔌 اتصال بالسيارة (بلوتوث)</button>
+    <button id="btnDemo" class="sec">🧪 تجربة بدون سيارة (بيانات وهمية)</button>
+    <button id="btnDisc" class="sec hide">قطع الاتصال</button>
+  </div>
+  <div id="status">غير متصل. اتبع التعليمات بالأسفل ثم اضغط «اتصال بالسيارة».</div>
+  <div class="simb" id="simBanner">⚠️ وضع تجريبي: كل الأرقام والأعطال التالية وهمية وليست من سيارتك.</div>
+  <div class="row" style="margin-top:8px">
+    <span class="pill" id="pAdapter">المحول: —</span>
+    <span class="pill" id="pProto">البروتوكول: —</span>
+    <span class="pill" id="pVolt">البطارية: —</span>
+    <span class="pill" id="pMil">لمبة المحرك: —</span>
+  </div>
+</div>
+
+<div class="card">
+<details open id="howto"><summary>📋 طريقة الاستخدام</summary>
+<ol>
+<li>ركّب المحول في فتحة OBD أسفل التابلوه (جهة السائق).</li>
+<li>شغّل السويتش (Ignition) على وضع التشغيل (ON). يمكنك تشغيل المحرك للقراءة الحية، أما مسح الأعطال فالأفضل والمحرك مطفأ والسويتش ON.</li>
+<li>على الموبايل شغّل البلوتوث وشغّل الموقع (Location/GPS)، فأندرويد يطلب ذلك للبحث عن الأجهزة. افتح الصفحة من متصفح <b>Chrome</b>.</li>
+<li>لا تحتاج لعمل «إقران» من إعدادات الموبايل: اضغط زر «اتصال بالسيارة» ثم اختر المحول من القائمة (اسمه غالباً قريب من V-LINK / Vlink / iCar / OBD).</li>
+<li>انتظر حتى تظهر «تم الاتصال». قد يستغرق التعرف على بروتوكول السيارة حتى نصف دقيقة.</li>
+<li>أغلق أي تطبيق آخر متصل بالمحول (مثل Torque)، فالمحول يقبل اتصالاً واحداً فقط.</li>
+</ol>
+<div class="note">لا تعمل الصفحة على الآيفون (سفاري). تعمل على Chrome في أندرويد، وعلى Chrome أو Edge في الكمبيوتر (ويندوز/ماك/لينكس).</div>
+</details>
+</div>
+
+<div class="tabs">
+  <button id="t1" class="on">📊 لوحة القيادة</button>
+  <button id="t2">⚠️ الأعطال</button>
+  <button id="t3">ℹ️ ملاحظات</button>
+</div>
+
+<section id="p1">
+  <div class="card" id="dashEmpty">اتصل بالسيارة أولاً لتظهر القراءات الحية. تظهر فقط الحساسات التي تقول السيارة إنها تدعمها.</div>
+  <div class="big" id="bigGrid"></div>
+  <div class="grid" style="margin-top:10px" id="smallGrid"></div>
+  <div class="note hide" id="dashNote"></div>
+</section>
+
+<section id="p2" class="hide">
+  <div class="card">
+    <h2 style="margin-top:0">أعطال كمبيوتر المحرك</h2>
+    <div class="row">
+      <button id="btnRead">🔍 قراءة الأعطال</button>
+      <button id="btnCopy" class="sec" disabled>نسخ النتيجة</button>
+      <button id="btnClear" class="danger" disabled>🗑️ مسح الأعطال…</button>
+    </div>
+    <div id="dtcOut" style="margin-top:10px">اضغط «قراءة الأعطال».</div>
+  </div>
+  <div class="note">القراءة تشمل: الأعطال المخزنة، والمعلقة (لم تتأكد بعد)، والدائمة إن كانت السيارة تدعمها. هذه أعطال <b>كمبيوتر المحرك فقط</b>. الجيربوكس الأوتوماتيك والـABS والوسائد الهوائية لهم كمبيوترات منفصلة لا تظهر هنا (انظر «ملاحظات»).</div>
+</section>
+
+<section id="p3" class="hide">
+  <div class="card">
+    <h2 style="margin-top:0">ما الذي لا تعرضه هذه الصفحة؟</h2>
+    <p>الجيربوكس الأوتوماتيك، والـABS، والوسائد الهوائية (Airbag) في لوجان لها كمبيوترات منفصلة تتكلم بلغة رونو الخاصة وليس بلغة OBD-II العامة. لذلك <b>لا تستطيع هذه النسخة قراءتها</b>، ولم نضع لها أرقاماً وهمية. قراءتها تحتاج برنامجاً مخصصاً لرونو/داسيا مثل PyRen أو DDT4ALL مع محول مناسب (ELM327 جيد أو كابل مخصص) ويفضل تشغيله من الكمبيوتر.</p>
+    <p>هذه النسخة للقراءة فقط: لا تكتب أي إعدادات في السيارة. الوظيفة الوحيدة التي تغيّر شيئاً هي «مسح الأعطال»، ولا تعمل إلا بعد تأكيد صريح منك.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">ملاحظات مهمة</h2>
+    <ul>
+      <li>لا تعتمد على الصفحة وحدها في قرارات السلامة. إذا كانت لمبة الزيت أو الحرارة مضيئة أو الأداء غريباً، أوقف السيارة وافحصها عند مختص.</li>
+      <li>لا تستخدم الصفحة أثناء القيادة وأنت تمسك الموبايل. اجعل شخصاً آخر يراقب الشاشة.</li>
+      <li>الكودات التي تبدأ بـ P1 وبعض كودات رونو الخاصة ليس لها وصف عام، وسنقول لك ذلك بوضوح عند ظهورها.</li>
+      <li>مسح الأعطال لا يصلح العطل نفسه، وقد يعود الكود إن بقي السبب.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <details><summary>🛠️ سجل الاتصال (للمساعدة في حل المشاكل)</summary>
+      <p>إن لم يعمل الاتصال، اضغط «نسخ السجل» وأرسله لمن يساعدك.</p>
+      <div class="row"><button class="sec" id="btnLogCopy">نسخ السجل</button></div>
+      <textarea id="log" readonly></textarea>
+    </details>
+  </div>
+</section>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <h2 style="margin-top:0">⚠️ تأكيد مسح الأعطال</h2>
+  <ul>
+    <li>سيتم مسح الأعطال المخزنة من كمبيوتر المحرك، وسيطفأ نور المحرك (Check Engine).</li>
+    <li>ستُمسح أيضاً بيانات «اللقطة المجمدة» وحالة جاهزية فحوصات الانبعاثات.</li>
+    <li>لن يُصلح هذا السبب الحقيقي، وقد يعود العطل. دوّن الأعطال قبل المسح (زر «نسخ النتيجة»).</li>
+    <li>يفضل أن يكون المحرك مطفأ والسويتش على ON.</li>
+  </ul>
+  <label class="chk"><input type="checkbox" id="chkOk"><span>فهمت ما سبق وأريد مسح الأعطال.</span></label>
+  <div class="row"><button class="danger" id="btnDoClear" disabled>نعم، امسح الأعطال</button><button class="sec" id="btnNoClear">إلغاء</button></div>
+</div></div>
+
+<script>
+"use strict";
+const VERSION = "v1.0";
+document.getElementById("ver").textContent = VERSION;
+
+/* Arabic DTC table (SAE J2012 generic codes) */
+const DTC_RAW = `P0016|عدم توافق بين وضع عمود الكرنك وعمود الكامات (بنك 1) - تواقيت المحرك (سير/جنزير التوقيت)
+P0030|عطل في دائرة سخان حساس الأكسجين (بنك 1 - حساس 1 قبل الكتلايزر)
+P0031|دائرة سخان حساس الأكسجين (بنك 1 - حساس 1) جهد منخفض
+P0032|دائرة سخان حساس الأكسجين (بنك 1 - حساس 1) جهد مرتفع
+P0036|عطل في دائرة سخان حساس الأكسجين (بنك 1 - حساس 2 بعد الكتلايزر)
+P0037|دائرة سخان حساس الأكسجين (بنك 1 - حساس 2) جهد منخفض
+P0038|دائرة سخان حساس الأكسجين (بنك 1 - حساس 2) جهد مرتفع
+P0100|عطل في دائرة حساس تدفق الهواء MAF
+P0101|حساس تدفق الهواء MAF خارج النطاق أو أداء ضعيف
+P0102|حساس تدفق الهواء MAF إشارة منخفضة
+P0103|حساس تدفق الهواء MAF إشارة مرتفعة
+P0104|حساس تدفق الهواء MAF دائرة متقطعة
+P0105|عطل في دائرة حساس ضغط الهواء في المانيفولد MAP
+P0106|حساس MAP خارج النطاق أو أداء ضعيف
+P0107|حساس MAP إشارة منخفضة
+P0108|حساس MAP إشارة مرتفعة
+P0109|حساس MAP دائرة متقطعة
+P0110|عطل في دائرة حساس حرارة هواء السحب IAT
+P0111|حساس حرارة هواء السحب IAT خارج النطاق
+P0112|حساس حرارة هواء السحب IAT إشارة منخفضة
+P0113|حساس حرارة هواء السحب IAT إشارة مرتفعة
+P0114|حساس حرارة هواء السحب IAT دائرة متقطعة
+P0115|عطل في دائرة حساس حرارة سائل التبريد ECT
+P0116|حساس حرارة سائل التبريد خارج النطاق أو أداء ضعيف
+P0117|حساس حرارة سائل التبريد إشارة منخفضة (يقرأ حرارة عالية)
+P0118|حساس حرارة سائل التبريد إشارة مرتفعة (يقرأ حرارة منخفضة)
+P0119|حساس حرارة سائل التبريد دائرة متقطعة
+P0120|عطل في دائرة حساس وضع دواسة/فراشة الخانق (A)
+P0121|حساس وضع الخانق (A) خارج النطاق أو أداء ضعيف
+P0122|حساس وضع الخانق (A) إشارة منخفضة
+P0123|حساس وضع الخانق (A) إشارة مرتفعة
+P0124|حساس وضع الخانق (A) دائرة متقطعة
+P0125|حرارة سائل التبريد لا تصل لدرجة الحرارة الكافية للتحكم بالوقود (غالباً الثرموستات عالق مفتوح)
+P0126|حرارة سائل التبريد غير كافية للتشغيل المستقر
+P0128|حرارة سائل التبريد أقل من درجة تشغيل الثرموستات (الثرموستات غالباً لا يغلق)
+P0130|عطل في دائرة حساس الأكسجين (بنك 1 - حساس 1)
+P0131|حساس الأكسجين (بنك 1 - حساس 1) جهد منخفض
+P0132|حساس الأكسجين (بنك 1 - حساس 1) جهد مرتفع
+P0133|حساس الأكسجين (بنك 1 - حساس 1) استجابة بطيئة
+P0134|حساس الأكسجين (بنك 1 - حساس 1) لا يوجد نشاط في الإشارة
+P0135|عطل في دائرة سخان حساس الأكسجين (بنك 1 - حساس 1)
+P0136|عطل في دائرة حساس الأكسجين (بنك 1 - حساس 2)
+P0137|حساس الأكسجين (بنك 1 - حساس 2) جهد منخفض
+P0138|حساس الأكسجين (بنك 1 - حساس 2) جهد مرتفع
+P0139|حساس الأكسجين (بنك 1 - حساس 2) استجابة بطيئة
+P0140|حساس الأكسجين (بنك 1 - حساس 2) لا يوجد نشاط في الإشارة
+P0141|عطل في دائرة سخان حساس الأكسجين (بنك 1 - حساس 2)
+P0150|عطل في دائرة حساس الأكسجين (بنك 2 - حساس 1)
+P0151|حساس الأكسجين (بنك 2 - حساس 1) جهد منخفض
+P0152|حساس الأكسجين (بنك 2 - حساس 1) جهد مرتفع
+P0153|حساس الأكسجين (بنك 2 - حساس 1) استجابة بطيئة
+P0154|حساس الأكسجين (بنك 2 - حساس 1) لا يوجد نشاط
+P0155|عطل في دائرة سخان حساس الأكسجين (بنك 2 - حساس 1)
+P0156|عطل في دائرة حساس الأكسجين (بنك 2 - حساس 2)
+P0157|حساس الأكسجين (بنك 2 - حساس 2) جهد منخفض
+P0158|حساس الأكسجين (بنك 2 - حساس 2) جهد مرتفع
+P0161|عطل في دائرة سخان حساس الأكسجين (بنك 2 - حساس 2)
+P0170|اختلال في ضبط خليط الوقود (بنك 1)
+P0171|الخليط فقير جداً (بنك 1) - هواء زائد أو وقود قليل (تسريب هواء، حساس MAF، ضغط بنزين)
+P0172|الخليط غني جداً (بنك 1) - وقود زائد أو هواء قليل
+P0173|اختلال في ضبط خليط الوقود (بنك 2)
+P0174|الخليط فقير جداً (بنك 2)
+P0175|الخليط غني جداً (بنك 2)
+P0180|عطل في دائرة حساس حرارة الوقود (A)
+P0181|حساس حرارة الوقود (A) خارج النطاق
+P0182|حساس حرارة الوقود (A) إشارة منخفضة
+P0183|حساس حرارة الوقود (A) إشارة مرتفعة
+P0190|عطل في دائرة حساس ضغط سكة الوقود
+P0191|حساس ضغط سكة الوقود خارج النطاق
+P0192|حساس ضغط سكة الوقود إشارة منخفضة
+P0193|حساس ضغط سكة الوقود إشارة مرتفعة
+P0200|عطل في دائرة الحقن (الحاقنات)
+P0201|عطل في دائرة حاقن الأسطوانة 1
+P0202|عطل في دائرة حاقن الأسطوانة 2
+P0203|عطل في دائرة حاقن الأسطوانة 3
+P0204|عطل في دائرة حاقن الأسطوانة 4
+P0205|عطل في دائرة حاقن الأسطوانة 5
+P0206|عطل في دائرة حاقن الأسطوانة 6
+P0217|درجة حرارة المحرك مرتفعة جداً (ارتفاع حرارة)
+P0218|درجة حرارة ناقل الحركة (الجيربوكس) مرتفعة جداً
+P0219|سرعة دوران المحرك زادت عن الحد المسموح
+P0220|عطل في دائرة حساس وضع الخانق (B)
+P0221|حساس وضع الخانق (B) خارج النطاق أو أداء ضعيف
+P0222|حساس وضع الخانق (B) إشارة منخفضة
+P0223|حساس وضع الخانق (B) إشارة مرتفعة
+P0230|عطل في دائرة التحكم بمضخة البنزين
+P0231|دائرة مضخة البنزين الثانوية منخفضة
+P0232|دائرة مضخة البنزين الثانوية مرتفعة
+P0261|دائرة حاقن الأسطوانة 1 منخفضة
+P0262|دائرة حاقن الأسطوانة 1 مرتفعة
+P0264|دائرة حاقن الأسطوانة 2 منخفضة
+P0265|دائرة حاقن الأسطوانة 2 مرتفعة
+P0267|دائرة حاقن الأسطوانة 3 منخفضة
+P0268|دائرة حاقن الأسطوانة 3 مرتفعة
+P0270|دائرة حاقن الأسطوانة 4 منخفضة
+P0271|دائرة حاقن الأسطوانة 4 مرتفعة
+P0300|حدوث حرق غير منتظم (misfire) في أكثر من أسطوانة أو بشكل عشوائي
+P0301|حرق غير منتظم (misfire) في الأسطوانة 1 (البوجيه، الكويل، الحاقن)
+P0302|حرق غير منتظم (misfire) في الأسطوانة 2
+P0303|حرق غير منتظم (misfire) في الأسطوانة 3
+P0304|حرق غير منتظم (misfire) في الأسطوانة 4
+P0305|حرق غير منتظم (misfire) في الأسطوانة 5
+P0306|حرق غير منتظم (misfire) في الأسطوانة 6
+P0316|حرق غير منتظم تم اكتشافه خلال أول 1000 دورة من التشغيل
+P0325|عطل في دائرة حساس الدق (Knock) رقم 1
+P0326|حساس الدق رقم 1 خارج النطاق أو أداء ضعيف
+P0327|حساس الدق رقم 1 إشارة منخفضة
+P0328|حساس الدق رقم 1 إشارة مرتفعة
+P0329|حساس الدق رقم 1 دائرة متقطعة
+P0335|عطل في دائرة حساس عمود الكرنك (A) (حساس سرعة المحرك)
+P0336|حساس عمود الكرنك (A) خارج النطاق أو أداء ضعيف
+P0337|حساس عمود الكرنك (A) إشارة منخفضة
+P0338|حساس عمود الكرنك (A) إشارة مرتفعة
+P0339|حساس عمود الكرنك (A) دائرة متقطعة
+P0340|عطل في دائرة حساس عمود الكامات (A) (بنك 1)
+P0341|حساس عمود الكامات (A) خارج النطاق أو أداء ضعيف
+P0342|حساس عمود الكامات (A) إشارة منخفضة
+P0343|حساس عمود الكامات (A) إشارة مرتفعة
+P0344|حساس عمود الكامات (A) دائرة متقطعة
+P0350|عطل في دائرة ملفات الإشعال (الابتدائي/الثانوي)
+P0351|عطل في دائرة ملف الإشعال (A) - غالباً الأسطوانة 1
+P0352|عطل في دائرة ملف الإشعال (B) - غالباً الأسطوانة 2
+P0353|عطل في دائرة ملف الإشعال (C) - غالباً الأسطوانة 3
+P0354|عطل في دائرة ملف الإشعال (D) - غالباً الأسطوانة 4
+P0355|عطل في دائرة ملف الإشعال (E)
+P0356|عطل في دائرة ملف الإشعال (F)
+P0400|عطل في نظام إعادة تدوير غاز العادم EGR
+P0401|تدفق غاز EGR غير كافٍ
+P0402|تدفق غاز EGR زائد
+P0403|عطل في دائرة صمام EGR
+P0404|صمام EGR خارج النطاق أو أداء ضعيف
+P0405|حساس EGR (A) إشارة منخفضة
+P0406|حساس EGR (A) إشارة مرتفعة
+P0410|عطل في نظام الهواء الثانوي
+P0411|تدفق غير صحيح في نظام الهواء الثانوي
+P0420|كفاءة الكتلايزر (المحول الحفاز) أقل من المطلوب (بنك 1)
+P0421|كفاءة تسخين الكتلايزر أقل من المطلوب (بنك 1)
+P0430|كفاءة الكتلايزر (المحول الحفاز) أقل من المطلوب (بنك 2)
+P0440|عطل في نظام التحكم في أبخرة الوقود EVAP
+P0441|تدفق تطهير أبخرة الوقود (EVAP) غير صحيح
+P0442|تسريب صغير في نظام أبخرة الوقود EVAP (افحص غطاء خزان الوقود)
+P0443|عطل في دائرة صمام تطهير أبخرة الوقود (كانستر)
+P0444|دائرة صمام التطهير مفتوحة
+P0445|دائرة صمام التطهير فيها قصر كهربائي
+P0446|عطل في دائرة صمام تهوية نظام EVAP
+P0447|دائرة صمام تهوية EVAP مفتوحة
+P0448|دائرة صمام تهوية EVAP فيها قصر
+P0449|عطل في دائرة صمام تهوية نظام EVAP
+P0450|عطل في دائرة حساس ضغط نظام EVAP
+P0451|حساس ضغط نظام EVAP خارج النطاق
+P0452|حساس ضغط نظام EVAP إشارة منخفضة
+P0453|حساس ضغط نظام EVAP إشارة مرتفعة
+P0455|تسريب كبير في نظام أبخرة الوقود EVAP (غالباً غطاء الخزان مفتوح أو غير محكم)
+P0456|تسريب صغير جداً في نظام أبخرة الوقود EVAP
+P0457|تسريب في نظام EVAP - غطاء خزان الوقود غير محكم أو غير موجود
+P0460|عطل في دائرة حساس مستوى الوقود
+P0461|حساس مستوى الوقود خارج النطاق
+P0462|حساس مستوى الوقود إشارة منخفضة
+P0463|حساس مستوى الوقود إشارة مرتفعة
+P0480|عطل في دائرة التحكم بمروحة التبريد رقم 1
+P0481|عطل في دائرة التحكم بمروحة التبريد رقم 2
+P0482|عطل في دائرة التحكم بمروحة التبريد رقم 3
+P0500|عطل في حساس سرعة السيارة
+P0501|حساس سرعة السيارة خارج النطاق أو أداء ضعيف
+P0502|حساس سرعة السيارة إشارة منخفضة
+P0503|حساس سرعة السيارة إشارة متقطعة أو غير منتظمة
+P0505|عطل في نظام التحكم بسرعة دوران المحرك في الوضع الخامل (السرعة البطيئة)
+P0506|سرعة الدوران الخامل أقل من المتوقع
+P0507|سرعة الدوران الخامل أعلى من المتوقع (غالباً تسريب هواء أو الخانق متسخ)
+P0510|عطل في مفتاح وضع الخانق المغلق
+P0520|عطل في دائرة حساس/مفتاح ضغط زيت المحرك
+P0521|حساس ضغط زيت المحرك خارج النطاق
+P0522|حساس ضغط زيت المحرك إشارة منخفضة
+P0523|حساس ضغط زيت المحرك إشارة مرتفعة
+P0530|عطل في دائرة حساس ضغط غاز التكييف
+P0532|حساس ضغط غاز التكييف إشارة منخفضة
+P0533|حساس ضغط غاز التكييف إشارة مرتفعة
+P0560|عطل في جهد نظام الكهرباء (البطارية/الدينامو)
+P0561|جهد النظام غير مستقر
+P0562|جهد النظام منخفض (البطارية أو الدينامو ضعيفة)
+P0563|جهد النظام مرتفع (مشكلة في الدينامو/الريجيوليتر)
+P0571|عطل في دائرة مفتاح الفرامل (A) (مفتاح ضوء الفرامل)
+P0572|دائرة مفتاح الفرامل (A) منخفضة
+P0573|دائرة مفتاح الفرامل (A) مرتفعة
+P0600|عطل في وصلة الاتصال التسلسلية داخل الكمبيوتر
+P0601|خطأ في الذاكرة الداخلية لكمبيوتر المحرك
+P0602|خطأ في برمجة كمبيوتر المحرك
+P0603|خطأ في الذاكرة الدائمة لكمبيوتر المحرك (KAM)
+P0604|خطأ في ذاكرة RAM لكمبيوتر المحرك
+P0605|خطأ في ذاكرة ROM لكمبيوتر المحرك
+P0606|عطل في معالج كمبيوتر المحرك
+P0607|عطل في أداء وحدة التحكم
+P0620|عطل في دائرة التحكم بالدينامو
+P0621|عطل في دائرة لمبة الدينامو (L)
+P0622|عطل في دائرة تغذية الدينامو (F)
+P0630|رقم الشاصيه VIN غير مبرمج أو غير متوافق
+P0634|درجة حرارة وحدة التحكم مرتفعة
+P0645|عطل في دائرة ريليه كلتش ضاغط التكييف
+P0646|دائرة ريليه كلتش ضاغط التكييف منخفضة
+P0647|دائرة ريليه كلتش ضاغط التكييف مرتفعة
+P0650|عطل في دائرة لمبة المحرك (MIL)
+P0685|عطل في دائرة الريليه الرئيسي لكمبيوتر المحرك
+P0686|دائرة الريليه الرئيسي منخفضة
+P0687|دائرة الريليه الرئيسي مرتفعة
+P0691|دائرة التحكم بمروحة التبريد 1 منخفضة
+P0692|دائرة التحكم بمروحة التبريد 1 مرتفعة
+P0693|دائرة التحكم بمروحة التبريد 2 منخفضة
+P0694|دائرة التحكم بمروحة التبريد 2 مرتفعة
+P0700|عطل في نظام التحكم في ناقل الحركة الأوتوماتيك (الكمبيوتر طلب فحص الجيربوكس، وكوده التفصيلي داخل كمبيوتر الجيربوكس)
+P0701|نظام التحكم في ناقل الحركة خارج النطاق أو أداء ضعيف
+P0702|عطل كهربائي في نظام التحكم في ناقل الحركة
+P0703|عطل في دائرة مفتاح الفرامل (B)
+P0705|عطل في دائرة حساس وضع ناقل الحركة (P R N D)
+P0706|حساس وضع ناقل الحركة خارج النطاق أو أداء ضعيف
+P0707|حساس وضع ناقل الحركة إشارة منخفضة
+P0708|حساس وضع ناقل الحركة إشارة مرتفعة
+P0709|حساس وضع ناقل الحركة دائرة متقطعة
+P0710|عطل في دائرة حساس حرارة زيت ناقل الحركة
+P0711|حساس حرارة زيت ناقل الحركة خارج النطاق
+P0712|حساس حرارة زيت ناقل الحركة إشارة منخفضة
+P0713|حساس حرارة زيت ناقل الحركة إشارة مرتفعة
+P0714|حساس حرارة زيت ناقل الحركة دائرة متقطعة
+P0715|عطل في دائرة حساس سرعة الدخل (التوربين) في ناقل الحركة
+P0716|حساس سرعة الدخل في ناقل الحركة خارج النطاق
+P0717|حساس سرعة الدخل في ناقل الحركة لا توجد إشارة
+P0718|حساس سرعة الدخل في ناقل الحركة إشارة متقطعة
+P0720|عطل في دائرة حساس سرعة الخرج في ناقل الحركة
+P0721|حساس سرعة الخرج في ناقل الحركة خارج النطاق
+P0722|حساس سرعة الخرج في ناقل الحركة لا توجد إشارة
+P0723|حساس سرعة الخرج في ناقل الحركة إشارة متقطعة
+P0725|عطل في دائرة إشارة سرعة المحرك المرسلة لناقل الحركة
+P0730|نسبة تعشيق غير صحيحة في ناقل الحركة (انزلاق)
+P0731|نسبة تعشيق غير صحيحة في الغيار الأول
+P0732|نسبة تعشيق غير صحيحة في الغيار الثاني
+P0733|نسبة تعشيق غير صحيحة في الغيار الثالث
+P0734|نسبة تعشيق غير صحيحة في الغيار الرابع
+P0735|نسبة تعشيق غير صحيحة في الغيار الخامس
+P0736|نسبة تعشيق غير صحيحة في غيار الرجوع
+P0740|عطل في دائرة كلتش قفل محول العزم (TCC)
+P0741|كلتش قفل محول العزم عالق مفتوح أو أداء ضعيف
+P0742|كلتش قفل محول العزم عالق مغلق
+P0743|عطل كهربائي في كلتش قفل محول العزم
+P0744|كلتش قفل محول العزم دائرة متقطعة
+P0745|عطل في دائرة صمام التحكم بضغط الزيت (A)
+P0746|صمام التحكم بضغط الزيت (A) أداء ضعيف أو عالق مفتوح
+P0747|صمام التحكم بضغط الزيت (A) عالق مغلق
+P0748|عطل كهربائي في صمام التحكم بضغط الزيت (A)
+P0750|عطل في دائرة صمام التحويل (سولونويد) A
+P0751|صمام التحويل (A) أداء ضعيف أو عالق مفتوح
+P0752|صمام التحويل (A) عالق مغلق
+P0753|عطل كهربائي في صمام التحويل (A)
+P0755|عطل في دائرة صمام التحويل (سولونويد) B
+P0756|صمام التحويل (B) أداء ضعيف أو عالق مفتوح
+P0757|صمام التحويل (B) عالق مغلق
+P0758|عطل كهربائي في صمام التحويل (B)
+P0760|عطل في دائرة صمام التحويل (سولونويد) C
+P0765|عطل في دائرة صمام التحويل (سولونويد) D
+P0770|عطل في دائرة صمام التحويل (سولونويد) E
+P0780|عطل في تغيير الغيارات في ناقل الحركة
+P0781|عطل في تغيير الغيار من 1 إلى 2
+P0782|عطل في تغيير الغيار من 2 إلى 3
+P0783|عطل في تغيير الغيار من 3 إلى 4
+P0784|عطل في تغيير الغيار من 4 إلى 5
+P0801|عطل في دائرة منع الرجوع للخلف (Reverse inhibit)
+P0830|عطل في دائرة مفتاح دواسة الكلتش (A)
+P0850|عطل في دائرة مفتاح Park/Neutral
+U0001|عطل في خط الاتصال CAN (الشبكة بين الكمبيوترات)
+U0100|فقدان الاتصال مع كمبيوتر المحرك (ECM/PCM)
+U0101|فقدان الاتصال مع كمبيوتر ناقل الحركة (TCM)
+U0121|فقدان الاتصال مع كمبيوتر الـABS
+U0140|فقدان الاتصال مع كمبيوتر الهيكل (BCM)
+U0155|فقدان الاتصال مع لوحة العدادات
+U0164|فقدان الاتصال مع كمبيوتر التكييف`;
+const DTC_AR = {};
+DTC_RAW.split("\n").forEach(l => { const i = l.indexOf("|"); if (i > 0) DTC_AR[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+
+function dtcCategory(code) {
+  const L = code[0], d = code[1], g = code[2];
+  if (L === "P") {
+    const gen = (d === "0" || d === "2" || d === "3") ? "كود عام (مشترك بين الشركات)" : "كود خاص بالشركة المصنعة";
+    const sys = { "0":"وقود وهواء", "1":"وقود وهواء", "2":"دوائر الحقن", "3":"الإشعال / الحرق غير المنتظم", "4":"التحكم في الانبعاثات", "5":"السرعة والدوران الخامل ومساعدات", "6":"الكمبيوتر ودوائره", "7":"ناقل الحركة (جيربوكس)", "8":"ناقل الحركة (جيربوكس)", "9":"ناقل الحركة (جيربوكس)" }[g] || "";
+    return "المحرك/الجيربوكس - " + gen + (sys ? " - المجموعة: " + sys : "");
+  }
+  if (L === "B") return "الهيكل (Body)";
+  if (L === "C") return "الشاسيه (فرامل/تعليق)";
+  return "شبكة الاتصال بين الكمبيوترات";
+}
+function dtcText(code) { return DTC_AR[code] || null; }
+
+/* PID definitions (SAE J1979 mode 01) */
+const PIDS = {
+ 0x04:{n:"حمل المحرك",u:"%",f:b=>b[0]*100/255,d:0,max:100},
+ 0x05:{n:"حرارة سائل التبريد",u:"°C",f:b=>b[0]-40,d:0,min:40,max:120,warn:100,bad:108},
+ 0x06:{n:"تعديل الوقود قصير المدى (بنك1)",u:"%",f:b=>(b[0]-128)*100/128,d:1},
+ 0x07:{n:"تعديل الوقود طويل المدى (بنك1)",u:"%",f:b=>(b[0]-128)*100/128,d:1},
+ 0x08:{n:"تعديل الوقود قصير المدى (بنك2)",u:"%",f:b=>(b[0]-128)*100/128,d:1},
+ 0x09:{n:"تعديل الوقود طويل المدى (بنك2)",u:"%",f:b=>(b[0]-128)*100/128,d:1},
+ 0x0A:{n:"ضغط الوقود",u:"kPa",f:b=>b[0]*3,d:0},
+ 0x0B:{n:"ضغط المانيفولد MAP",u:"kPa",f:b=>b[0],d:0},
+ 0x0C:{n:"سرعة المحرك",u:"RPM",f:b=>(b[0]*256+b[1])/4,d:0,len:2,max:6500},
+ 0x0D:{n:"سرعة السيارة",u:"km/h",f:b=>b[0],d:0,max:180},
+ 0x0E:{n:"زاوية الإشعال",u:"°",f:b=>b[0]/2-64,d:1},
+ 0x0F:{n:"حرارة هواء السحب",u:"°C",f:b=>b[0]-40,d:0},
+ 0x10:{n:"تدفق الهواء MAF",u:"g/s",f:b=>(b[0]*256+b[1])/100,d:2,len:2},
+ 0x11:{n:"وضع الخانق",u:"%",f:b=>b[0]*100/255,d:0,max:100},
+ 0x14:{n:"حساس الأكسجين B1S1",u:"V",f:b=>b[0]/200,d:2,len:2,extra:b=>b[1]===0xFF?null:(b[1]-128)*100/128},
+ 0x15:{n:"حساس الأكسجين B1S2",u:"V",f:b=>b[0]/200,d:2,len:2,extra:b=>b[1]===0xFF?null:(b[1]-128)*100/128},
+ 0x16:{n:"حساس الأكسجين B1S3",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x17:{n:"حساس الأكسجين B1S4",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x18:{n:"حساس الأكسجين B2S1",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x19:{n:"حساس الأكسجين B2S2",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x1A:{n:"حساس الأكسجين B2S3",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x1B:{n:"حساس الأكسجين B2S4",u:"V",f:b=>b[0]/200,d:2,len:2},
+ 0x1F:{n:"زمن تشغيل المحرك",u:"ث",f:b=>b[0]*256+b[1],d:0,len:2},
+ 0x21:{n:"المسافة والنور مضاء",u:"km",f:b=>b[0]*256+b[1],d:0,len:2},
+ 0x2F:{n:"مستوى الوقود",u:"%",f:b=>b[0]*100/255,d:0,max:100},
+ 0x33:{n:"الضغط الجوي",u:"kPa",f:b=>b[0],d:0},
+ 0x42:{n:"جهد كمبيوتر المحرك",u:"V",f:b=>(b[0]*256+b[1])/1000,d:2,len:2},
+ 0x46:{n:"حرارة الجو",u:"°C",f:b=>b[0]-40,d:0},
+ 0x5C:{n:"حرارة زيت المحرك",u:"°C",f:b=>b[0]-40,d:0}
+};
+for (let p = 0x24; p <= 0x2B; p++) {
+  const i = p - 0x24, bank = i < 4 ? 1 : 2, s = (i % 4) + 1;
+  PIDS[p] = {n:`حساس الأكسجين العريض B${bank}S${s} (لامدا)`,u:"λ",f:b=>(b[0]*256+b[1])*2/65536,d:3,len:4};
+}
+const BIG = [0x0D, 0x0C, 0x05];
+const SLOW = new Set([0x05,0x0F,0x1F,0x21,0x2F,0x33,0x42,0x46,0x5C,0x06,0x07,0x08,0x09,0x0A]);
+const PROTOS = {"1":"SAE J1850 PWM","2":"SAE J1850 VPW","3":"ISO 9141-2","4":"ISO 14230-4 KWP (تهيئة 5 باود)","5":"ISO 14230-4 KWP (تهيئة سريعة)","6":"ISO 15765-4 CAN (11 بت، 500k)","7":"ISO 15765-4 CAN (29 بت، 500k)","8":"ISO 15765-4 CAN (11 بت، 250k)","9":"ISO 15765-4 CAN (29 بت، 250k)","A":"SAE J1939 CAN"};
+
+/* helpers */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hex2 = n => n.toString(16).toUpperCase().padStart(2, "0");
+const LOG = [];
+function log(dir, text) {
+  const t = new Date().toISOString().slice(11, 23);
+  LOG.push(`${t} ${dir} ${String(text).replace(/\r/g, "\\r").replace(/\n/g, "\\n")}`);
+  if (LOG.length > 600) LOG.shift();
+  const el = $("log"); if (el) { el.value = LOG.join("\n"); el.scrollTop = el.scrollHeight; }
+}
+function setStatus(msg, kind) { const s = $("status"); s.textContent = msg; s.className = kind || ""; log("UI", msg); }
+function setPill(id, txt, kind) { const e = $(id); e.textContent = txt; e.className = "pill" + (kind ? " " + kind : ""); }
+
+/* Links: BLE and simulator */
+const BLE_SERVICES = [
+ "0000fff0-0000-1000-8000-00805f9b34fb",
+ "0000ffe0-0000-1000-8000-00805f9b34fb",
+ "000018f0-0000-1000-8000-00805f9b34fb",
+ "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+ "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+ "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+ "0000ae00-0000-1000-8000-00805f9b34fb"
+];
+class BleLink {
+  constructor(device) { this.device = device; this.onData = null; this.onClose = null; this.wch = null; this.nch = null; this.dec = new TextDecoder(); this.name = device.name || "BLE"; }
+  async open() {
+    const dev = this.device;
+    if (!this._bound) { dev.addEventListener("gattserverdisconnected", () => { log("BLE", "gattserverdisconnected"); this.onClose && this.onClose(); }); this._bound = true; }
+    const server = await dev.gatt.connect();
+    const services = await server.getPrimaryServices();
+    log("BLE", "services: " + services.map(s => s.uuid).join(", "));
+    const rank = s => { const i = BLE_SERVICES.indexOf(s.uuid.toLowerCase()); return i < 0 ? 99 : i; };
+    services.sort((a, b) => rank(a) - rank(b));
+    let found = null;
+    for (const svc of services) {
+      if (rank(svc) === 99) continue;
+      let chars = []; try { chars = await svc.getCharacteristics(); } catch (e) { continue; }
+      log("BLE", svc.uuid + " chars: " + chars.map(c => c.uuid.slice(0, 8) + "[" + Object.keys(c.properties).filter(k => c.properties[k]).join("/") + "]").join(" "));
+      const notif = chars.filter(c => c.properties.notify || c.properties.indicate);
+      const writ = chars.filter(c => c.properties.write || c.properties.writeWithoutResponse);
+      if (!notif.length || !writ.length) continue;
+      const n = notif[0];
+      const w = writ.find(c => c.uuid !== n.uuid) || writ[0];
+      found = { n, w, svc }; break;
+    }
+    if (!found) throw new Error("NO_CHARS");
+    this.nch = found.n; this.wch = found.w;
+    this.nch.addEventListener("characteristicvaluechanged", ev => {
+      const txt = this.dec.decode(ev.target.value); log("RX", txt); this.onData && this.onData(txt);
+    });
+    await this.nch.startNotifications();
+    log("BLE", `using service ${found.svc.uuid} notify=${this.nch.uuid} write=${this.wch.uuid}`);
+    this.serviceInfo = found.svc.uuid.slice(4, 8).toUpperCase();
+  }
+  async write(text) {
+    log("TX", text);
+    const data = new TextEncoder().encode(text);
+    const noResp = this.wch.properties.writeWithoutResponse;
+    for (let i = 0; i < data.length; i += 20) {
+      const part = data.slice(i, i + 20);
+      if (noResp) await this.wch.writeValueWithoutResponse(part); else await this.wch.writeValue(part);
+    }
+  }
+  close() { try { if (this.device.gatt.connected) this.device.gatt.disconnect(); } catch (e) {} }
+}
+
+/* Simulated ELM327 (fake data): demo mode and self-test only */
+class SimLink {
+  constructor() { this.onData = null; this.onClose = null; this.name = "محاكي"; this.t0 = Date.now(); this.buf = ""; this.searched = false; this.cleared = false; this.serviceInfo = "SIM";
+    this.supported = [0x04,0x05,0x06,0x07,0x0B,0x0C,0x0D,0x0E,0x0F,0x11,0x14,0x15,0x1F,0x21,0x2F,0x42];
+    this.stored = [[0x01,0x71],[0x01,0x01],[0x12,0x34]]; this.pending = [[0x01,0x13]]; }
+  async open() { await sleep(200); }
+  close() { this.onClose && this.onClose(); }
+  bitmap(base) { let v = 0; for (const p of this.supported) { if (p > base && p <= base + 32) v |= (1 << (32 - (p - base))); }
+    if (this.supported.some(p => p > base + 32)) v |= 1; v = v >>> 0; return [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]; }
+  val(pid) { const t = (Date.now() - this.t0) / 1000;
+    switch (pid) {
+      case 0x04: return [Math.round((30 + 20 * Math.sin(t / 3)) * 255 / 100)];
+      case 0x05: return [Math.min(90, 70 + Math.floor(t / 4)) + 40];
+      case 0x06: return [128 + Math.round(4 * Math.sin(t))];
+      case 0x07: return [128 + 3];
+      case 0x0B: return [35 + Math.round(10 * Math.sin(t / 2))];
+      case 0x0C: { const r = Math.round((900 + 800 * (1 + Math.sin(t / 4))) * 4); return [r >> 8, r & 255]; }
+      case 0x0D: return [Math.max(0, Math.round(40 + 30 * Math.sin(t / 5)))];
+      case 0x0E: return [Math.round((12 + 4 * Math.sin(t) + 64) * 2)];
+      case 0x0F: return [32 + 40];
+      case 0x11: return [Math.round((15 + 10 * Math.sin(t / 4)) * 255 / 100)];
+      case 0x14: return [Math.round((0.45 + 0.4 * Math.sin(t * 2)) * 200), 0xFF];
+      case 0x15: return [Math.round((0.6 + 0.1 * Math.sin(t)) * 200), 0xFF];
+      case 0x1F: { const s = Math.floor(t); return [s >> 8, s & 255]; }
+      case 0x21: return [0, 12];
+      case 0x2F: return [Math.round(55 * 255 / 100)];
+      case 0x42: return [0x38, 0x5C];
+    } return null; }
+  dtcPairs(mode, list) { if (!list.length) return "NO DATA"; const lines = []; for (let i = 0; i < list.length; i += 3) { const b = [mode]; for (let j = 0; j < 3; j++) { const c = list[i + j] || [0, 0]; b.push(c[0], c[1]); } lines.push(b.map(hex2).join(" ")); } return lines.join("\r"); }
+  reply(cmd) {
+    cmd = cmd.replace(/\s/g, "").toUpperCase();
+    const hx = a => a.map(hex2).join(" ");
+    if (cmd === "ATZ") return "\r\rELM327 v1.5\r\r>";
+    if (cmd === "ATI") return "ELM327 v1.5\r\r>";
+    if (cmd === "ATRV") return "12.6V\r\r>";
+    if (cmd === "ATDPN") return "A5\r\r>";
+    if (cmd === "ATDP") return "AUTO, ISO 14230-4 KWP (fast init, 10.4 kbaud)\r\r>";
+    if (/^AT/.test(cmd)) return "OK\r\r>";
+    if (cmd === "03") return (this.cleared ? "NO DATA" : this.dtcPairs(0x43, this.stored)) + "\r\r>";
+    if (cmd === "07") return (this.cleared ? "NO DATA" : this.dtcPairs(0x47, this.pending)) + "\r\r>";
+    if (cmd === "0A") return "NO DATA\r\r>";
+    if (cmd === "04") { this.cleared = true; return "44\r\r>"; }
+    if (/^01[0-9A-F]{2}$/.test(cmd)) {
+      const pid = parseInt(cmd.slice(2), 16);
+      let pre = ""; if (!this.searched) { this.searched = true; pre = "SEARCHING...\r"; }
+      if (pid === 0x00 || pid === 0x20 || pid === 0x40 || pid === 0x60) return pre + "41 " + hex2(pid) + " " + hx(this.bitmap(pid)) + "\r\r>";
+      if (pid === 0x01) return "41 01 " + (this.cleared ? "00" : "83") + " 07 E5 00\r\r>";
+      if (this.supported.includes(pid)) return "41 " + hex2(pid) + " " + hx(this.val(pid)) + "\r\r>";
+      return "NO DATA\r\r>";
+    }
+    return "?\r\r>";
+  }
+  async write(text) {
+    this.buf += text; if (!this.buf.includes("\r")) return;
+    const cmd = this.buf.split("\r")[0]; this.buf = ""; log("TX", cmd + "\\r");
+    const delay = /^01/.test(cmd) ? 60 : 30;
+    setTimeout(() => { const r = this.reply(cmd);
+      for (let i = 0; i < r.length; i += 20) { const part = r.slice(i, i + 20); setTimeout(() => { log("RX", part); this.onData && this.onData(part); }, 5 + i / 4); } }, delay);
+  }
+}
+
+/* ELM327 session */
+class Elm {
+  constructor(link) { this.link = link; this.buf = ""; this.pend = null; this.q = Promise.resolve(); this.closed = false; this.proto = null; this.isCan = false; this.supported = new Set();
+    link.onData = t => { this.buf += t; this.check(); };
+    link.onClose = () => { this.closed = true; if (this.pend) { clearTimeout(this.pend.timer); const p = this.pend; this.pend = null; p.rej(new Error("CLOSED")); } if (this.ondisconnect) this.ondisconnect(); };
+  }
+  check() { if (!this.pend) return; const i = this.buf.indexOf(">"); if (i < 0) return; const raw = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1); const p = this.pend; this.pend = null; clearTimeout(p.timer); p.res(raw); }
+  cmd(text, timeout = 4000) {
+    const run = async () => {
+      if (this.closed) throw new Error("CLOSED");
+      this.buf = "";
+      const prom = new Promise((res, rej) => { this.pend = { res, rej, timer: setTimeout(() => { this.pend = null; rej(new Error("TIMEOUT")); }, timeout) }; });
+      prom.catch(() => {});
+      try { await this.link.write(text + "\r"); } catch (e) { if (this.pend) { clearTimeout(this.pend.timer); this.pend = null; } throw new Error("WRITE"); }
+      const raw = await prom;
+      const lines = raw.split(/[\r\n]+/).map(s => s.trim()).filter(s => s && s.toUpperCase() !== text.toUpperCase());
+      return { raw, lines };
+    };
+    const p = this.q.then(run, run); this.q = p.catch(() => {}); return p;
+  }
+  static errLine(lines) { const j = lines.join(" ").toUpperCase(); const m = j.match(/UNABLE TO CONNECT|BUS INIT: ?(\.\.\.)?ERROR|CAN ERROR|BUS BUSY|BUFFER FULL|DATA ERROR|FB ERROR|LV RESET|STOPPED|NO DATA|ACT ALERT|\?/); return m ? m[0] : null; }
+  static clean(line) { return line.replace(/^[0-9A-F]:/i, "").replace(/\s+/g, "").toUpperCase(); }
+  static bytes(s) { const o = []; for (let k = 0; k + 1 < s.length; k += 2) o.push(parseInt(s.substr(k, 2), 16)); return o; }
+  parse(lines, hdr) { for (const l of lines) { const c = Elm.clean(l); const i = c.indexOf(hdr); if (i >= 0 && /^[0-9A-F]+$/.test(c)) return Elm.bytes(c.slice(i + hdr.length)); } return null; }
+  async pid(pid, timeout) { const r = await this.cmd("01" + hex2(pid), timeout || 4000); return this.parse(r.lines, "41" + hex2(pid)); }
+  async init(progress) {
+    progress("جارٍ تهيئة المحول…");
+    let r = await this.cmd("ATZ", 5000);
+    this.version = r.lines.find(l => /ELM|OBD|V\d/i.test(l)) || "ELM327";
+    for (const c of ["ATE0", "ATL0", "ATS0", "ATH0", "ATAT1"]) { await this.cmd(c, 3000); }
+    try { const v = await this.cmd("ATRV", 3000); this.volt = (v.lines[0] || "").replace(/[^0-9.V]/g, ""); } catch (e) { if (e.message === "CLOSED") throw e; }
+    progress("جارٍ البحث عن بروتوكول السيارة (قد يستغرق حتى 30 ثانية)… تأكد أن السويتش على ON.");
+    await this.cmd("ATSP0", 3000);
+    let res = null, lastErr = null;
+    for (let attempt = 0; attempt < 2 && !res; attempt++) {
+      try { res = await this.cmd("0100", 30000); } catch (e) { if (e.message === "CLOSED") throw e; lastErr = e; res = null; }
+      if (res && !this.parse(res.lines, "4100")) { lastErr = new Error(Elm.errLine(res.lines) || "NOREPLY"); res = null; await sleep(800); }
+    }
+    if (!res) { const e = new Error("ECU"); e.detail = lastErr && lastErr.message; throw e; }
+    let proto = "";
+    try { const d = await this.cmd("ATDPN", 3000); proto = (d.lines[0] || "").replace(/[^0-9A-F]/gi, "").toUpperCase(); } catch (e) { if (e.message === "CLOSED") throw e; }
+    if (proto[0] === "A" && proto.length > 1) proto = proto.slice(1);
+    this.proto = proto; this.isCan = /^[6-9]$/.test(proto);
+    let desc = ""; try { const d = await this.cmd("ATDP", 3000); desc = d.lines[0] || ""; } catch (e) { if (e.message === "CLOSED") throw e; }
+    this.protoName = PROTOS[proto] || desc || ("رقم " + proto);
+    progress("جارٍ قراءة الحساسات المدعومة…");
+    this.supported = new Set();
+    let base = 0, first = this.parse(res.lines, "4100");
+    while (base <= 0x60) {
+      let d = null; try { d = base === 0 ? first : await this.pid(base, 6000); } catch (e) { if (e.message === "CLOSED") throw e; }
+      if (!d || d.length < 4) break;
+      for (let i = 0; i < 32; i++) { if (d[i >> 3] & (0x80 >> (i & 7))) this.supported.add(base + i + 1); }
+      if (!(d[3] & 1)) break;
+      base += 0x20;
+    }
+  }
+  async readDtcMode(mode) {
+    const resp = hex2(parseInt(mode, 16) + 0x40);
+    const r = await this.cmd(mode, 8000);
+    const err = Elm.errLine(r.lines);
+    if (!r.lines.length) return { codes: [], unsupported: true };
+    const cl = r.lines.map(Elm.clean).filter(s => /^[0-9A-F]+$/.test(s) && !(r.lines.length > 1 && /^[0-9A-F]{3}$/.test(s)));
+    const found = [];
+    const addPairs = bytes => { for (let i = 0; i + 1 < bytes.length; i += 2) { if (bytes[i] === 0 && bytes[i + 1] === 0) continue; found.push(bytes[i] * 256 + bytes[i + 1]); } };
+    let saw = false;
+    if (this.isCan) {
+      const all = cl.join(""); const i = all.indexOf(resp);
+      if (i >= 0) { saw = true; const b = Elm.bytes(all.slice(i + 2)); const n = b[0]; addPairs(b.slice(1, 1 + n * 2)); }
+    } else {
+      for (const s of cl) { const i = s.indexOf(resp); if (i >= 0) { saw = true; addPairs(Elm.bytes(s.slice(i + 2))); } }
+    }
+    if (!saw) { if (err === "NO DATA" || cl.some(s => s.indexOf("7F" + mode) >= 0)) return { codes: [], nodata: true }; const e = new Error("BADRESP"); e.detail = r.lines.join(" | "); throw e; }
+    const codes = [...new Set(found.map(v => "PCBU"[v >> 14] + ((v >> 12) & 3) + (v & 0xFFF).toString(16).toUpperCase().padStart(3, "0")))];
+    return { codes };
+  }
+  async clearDtc() { const r = await this.cmd("04", 8000); return r.lines.some(l => Elm.clean(l).includes("44")); }
+  async milStatus() { const d = await this.pid(0x01, 5000); if (!d || d.length < 1) return null; return { mil: !!(d[0] & 0x80), count: d[0] & 0x7F }; }
+}
+
+/* App */
+const App = { elm: null, link: null, device: null, demo: false, polling: false, active: [], fail: 0, connecting: false, lastDtc: "" };
+
+function arErr(e) {
+  const m = e && e.message;
+  if (m === "ECU") return "المحول متصل لكن السيارة لا تردّ. تأكد أن السويتش على ON (أو المحرك يعمل) وأن المحول مثبت جيداً في فتحة OBD، ثم اضغط «اتصال» مرة أخرى.";
+  if (m === "NO_CHARS") return "تم الاتصال بالجهاز لكن لم أجد قناة إرسال/استقبال معروفة. غالباً اخترت جهازاً آخر غير المحول، أو المحول من نوع غير مدعوم. انسخ «سجل الاتصال» من تبويب الملاحظات.";
+  if (m === "CLOSED") return "انقطع الاتصال بالمحول.";
+  if (m === "TIMEOUT") return "المحول لا يرد في الوقت المناسب.";
+  if (m === "WRITE") return "تعذر إرسال الأمر للمحول (ربما انقطع الاتصال).";
+  if (e && e.name === "NotFoundError") return "لم يتم اختيار جهاز. اضغط «اتصال بالسيارة» واختر المحول من القائمة.";
+  if (e && e.name === "SecurityError") return "المتصفح منع البلوتوث. افتح الصفحة من Chrome عبر رابط https.";
+  if (e && e.name === "NetworkError") return "تعذر الاتصال بالمحول. تأكد أنه موصول بالسيارة وغير متصل بتطبيق آخر، وأن البلوتوث والموقع شغالان.";
+  return "حدث خطأ: " + (m || e);
+}
+function connectedUI(on) {
+  $("btnConnect").classList.toggle("hide", on); $("btnDemo").classList.toggle("hide", on);
+  $("btnDisc").classList.toggle("hide", !on);
+  $("btnRead").disabled = !on; if (!on) $("btnClear").disabled = true;
+}
+async function startSession(link, demo) {
+  if (App.connecting) return false; App.connecting = true;
+  App.demo = demo; $("simBanner").style.display = demo ? "block" : "none";
+  try {
+    setStatus(demo ? "تشغيل المحاكي…" : "جارٍ الاتصال بالمحول…", "warn");
+    await link.open();
+    App.link = link;
+    const elm = new Elm(link); App.elm = elm;
+    elm.ondisconnect = () => onDisconnected();
+    await elm.init(m => setStatus(m, "warn"));
+    setPill("pAdapter", "المحول: " + (link.name || "") + (link.serviceInfo ? " (" + link.serviceInfo + ")" : ""), "ok");
+    setPill("pProto", "البروتوكول: " + elm.protoName, "ok");
+    if (elm.volt) setPill("pVolt", "البطارية: " + elm.volt, "");
+    connectedUI(true); $("howto").open = false;
+    buildDashboard();
+    setStatus("تم الاتصال بالسيارة. البروتوكول: " + elm.protoName + ". عدد القراءات المدعومة: " + App.active.length + ".", "ok");
+    App.polling = true; App.fail = 0; pollLoop();
+    updateMil();
+    return true;
+  } catch (e) {
+    log("ERR", (e && e.message) + " " + (e && e.detail || ""));
+    setStatus(arErr(e), "bad"); try { link.close(); } catch (x) {}
+    App.elm = null; connectedUI(false);
+    setPill("pAdapter", "المحول: —"); setPill("pProto", "البروتوكول: —");
+    return false;
+  } finally { App.connecting = false; }
+}
+function onDisconnected() {
+  if (!App.elm) return;
+  App.polling = false; App.elm = null; connectedUI(false);
+  document.querySelectorAll(".g").forEach(g => g.classList.add("n"));
+  setPill("pAdapter", "المحول: غير متصل", "bad");
+  setStatus("انقطع الاتصال بالمحول. تأكد أنه ما زال موصولاً والسويتش على ON وقرّب الموبايل منه، ثم اضغط «اتصال بالسيارة» من جديد.", "bad");
+}
+async function connectBle() {
+  if (!navigator.bluetooth) { setStatus("هذا المتصفح لا يدعم البلوتوث للمواقع. استخدم Chrome على أندرويد أو Chrome/Edge على الكمبيوتر (الآيفون غير مدعوم).", "bad"); return; }
+  try {
+    setStatus("اختر المحول من القائمة التي ستظهر…", "warn");
+    if (!App.device) App.device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
+  } catch (e) { setStatus(arErr(e), "bad"); return; }
+  const ok = await startSession(new BleLink(App.device), false);
+  if (!ok) App.device = null; /* let the user pick again */
+}
+
+/* dashboard */
+function mk(id, name, unit) {
+  const d = document.createElement("div"); d.className = "g n"; d.id = id;
+  d.innerHTML = '<div class="l"></div><div class="v"><span class="val">—</span><span class="u"></span></div><div class="bar"><i></i></div><div class="ex l"></div>';
+  d.querySelector(".l").textContent = name; d.querySelector(".u").textContent = unit; return d;
+}
+function buildDashboard() {
+  const big = $("bigGrid"), small = $("smallGrid"); big.innerHTML = ""; small.innerHTML = "";
+  const sup = [...App.elm.supported].filter(p => PIDS[p]).sort((a, b) => a - b);
+  App.active = sup;
+  for (const p of BIG) if (sup.includes(p)) big.appendChild(mk("pid" + p, PIDS[p].n, PIDS[p].u));
+  for (const p of sup) { if (BIG.includes(p)) continue; const d = mk("pid" + p, PIDS[p].n, PIDS[p].u); if (!PIDS[p].max) d.querySelector(".bar").classList.add("hide"); small.appendChild(d); }
+  const v = mk("pidV", "جهد البطارية (من المحول)", "V"); v.querySelector(".bar").classList.add("hide"); small.appendChild(v);
+  $("dashEmpty").classList.add("hide");
+  const missing = BIG.filter(p => !sup.includes(p)).map(p => PIDS[p].n);
+  const msgs = [];
+  if (missing.length) msgs.push("هذه القراءات غير مدعومة من سيارتك عبر OBD ولذلك لا تظهر: " + missing.join("، ") + ".");
+  if (!sup.includes(0x10) && !sup.includes(0x0B)) msgs.push("لا توجد قراءة MAF أو MAP مدعومة في هذه السيارة.");
+  if (sup.length === 0) msgs.push("السيارة لم تعلن عن أي حساس مدعوم، فلا توجد قراءات حية. جرّب تشغيل المحرك ثم أعد الاتصال.");
+  const nt = $("dashNote"); nt.textContent = msgs.join(" "); nt.classList.toggle("hide", !msgs.length);
+}
+function showVal(id, text, level, pct, extra) {
+  const g = $(id); if (!g) return; g.classList.remove("n", "w", "b"); if (level) g.classList.add(level);
+  g.querySelector(".val").textContent = text; if (pct != null) g.querySelector(".bar i").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  g.querySelector(".ex").textContent = extra || "";
+}
+async function pollOnce(pid) {
+  const def = PIDS[pid];
+  const d = await App.elm.pid(pid, 3500);
+  if (!d || d.length < (def.len || 1)) { const g = $("pid" + pid); if (g) { g.classList.add("n"); g.querySelector(".val").textContent = "—"; } return; }
+  const v = def.f(d);
+  let lvl = ""; if (def.bad != null && v >= def.bad) lvl = "b"; else if (def.warn != null && v >= def.warn) lvl = "w";
+  let pct = null; if (def.max) pct = ((v - (def.min || 0)) / (def.max - (def.min || 0))) * 100;
+  let ex = ""; if (def.extra) { const x = def.extra(d); if (x != null) ex = "تعديل الوقود المرتبط: " + x.toFixed(1) + "%"; }
+  showVal("pid" + pid, v.toFixed(def.d), lvl, pct, ex);
+}
+async function pollLoop() {
+  let loop = 0; const my = App.elm;
+  while (App.polling && App.elm === my) {
+    try {
+      for (const pid of App.active) {
+        if (!App.polling || App.elm !== my) break;
+        if (SLOW.has(pid) && loop % 5 !== 0) continue;
+        await pollOnce(pid); App.fail = 0;
+      }
+      if (App.polling && App.elm === my && loop % 8 === 0) { const r = await my.cmd("ATRV", 3000); const t = (r.lines[0] || "").replace(/[^0-9.]/g, ""); if (t) { const low = parseFloat(t) < 11.8; showVal("pidV", t, low ? "w" : "", null); setPill("pVolt", "البطارية: " + t + "V", low ? "warn" : ""); } }
+      if (loop % 20 === 19) updateMil();
+      loop++;
+      if (!App.active.length) await sleep(1000);
+    } catch (e) {
+      if (e.message === "CLOSED" || App.elm !== my) return;
+      App.fail++; log("ERR", "poll " + e.message);
+      if (App.fail >= 4) setStatus("السيارة أو المحول لا يرد. تحقق من السويتش ومن ثبات المحول في الفتحة. ما زلت أحاول…", "warn");
+      if (App.fail >= 12) { App.polling = false; setStatus("توقفت القراءة الحية لأن المحول لا يرد. اضغط «قطع الاتصال» ثم «اتصال بالسيارة».", "bad"); return; }
+      await sleep(1000);
+    }
+  }
+}
+async function updateMil() {
+  try { const m = await App.elm.milStatus(); if (!m) { setPill("pMil", "لمبة المحرك: غير معروف"); return; }
+    setPill("pMil", "لمبة المحرك: " + (m.mil ? "مضيئة" : "مطفأة") + " · أعطال: " + m.count, m.mil ? "bad" : "ok"); } catch (e) {}
+}
+
+/* DTC tab */
+function dtcCard(code) {
+  const d = document.createElement("div"); d.className = "dtc";
+  d.innerHTML = '<span class="c"></span><span class="tx"></span><div class="cat"></div>';
+  d.querySelector(".c").textContent = code;
+  const tx = d.querySelector(".tx"), t = dtcText(code);
+  if (t) tx.textContent = t; else { tx.textContent = "لا يوجد وصف عربي لهذا الكود في الجدول الحالي. ابحث عنه برقمه (" + code + ") مع نوع السيارة."; tx.className = "tx nt"; }
+  d.querySelector(".cat").textContent = dtcCategory(code);
+  return d;
+}
+async function readDtcs() {
+  if (!App.elm) return;
+  const my = App.elm;
+  $("btnRead").disabled = true; const out = $("dtcOut"); out.textContent = "جارٍ قراءة الأعطال…"; const txt = [];
+  try {
+    const sets = [["03", "أعطال مخزنة (مؤكدة)"], ["07", "أعطال معلقة (لم تتأكد بعد)"], ["0A", "أعطال دائمة"]];
+    out.innerHTML = ""; let hadAny = false;
+    for (const [mode, title] of sets) {
+      const h = document.createElement("h2"); h.textContent = title; out.appendChild(h);
+      let r;
+      try { r = await my.readDtcMode(mode); } catch (e) {
+        if (e.message === "CLOSED") return;
+        const p = document.createElement("div"); p.className = "note"; p.textContent = e.message === "BADRESP" ? "رد غير مفهوم من السيارة لهذا النوع." : "تعذر قراءة هذا النوع: " + arErr(e); out.appendChild(p); continue; }
+      if (r.unsupported) { const p = document.createElement("div"); p.textContent = "لم يصل رد."; out.appendChild(p); continue; }
+      hadAny = true;
+      if (!r.codes.length) { const p = document.createElement("div"); p.className = "pill ok"; p.textContent = mode === "0A" && r.nodata ? "لا توجد أعطال دائمة (أو غير مدعوم في سيارتك)" : "لا توجد أعطال"; out.appendChild(p); txt.push(title + ": لا يوجد"); continue; }
+      txt.push(title + ":"); r.codes.forEach(c => { out.appendChild(dtcCard(c)); txt.push(c + " - " + (dtcText(c) || "لا يوجد وصف عربي")); });
+    }
+    if (!hadAny) out.insertAdjacentHTML("afterbegin", '<div class="note">لم تصل أي ردود. تأكد من الاتصال.</div>');
+    App.lastDtc = txt.join("\n"); $("btnCopy").disabled = !txt.length;
+    $("btnClear").disabled = !hadAny;
+    updateMil();
+  } finally { $("btnRead").disabled = !App.elm; }
+}
+async function doClear() {
+  $("modal").classList.remove("on"); if (!App.elm) return;
+  setStatus("جارٍ إرسال أمر مسح الأعطال…", "warn");
+  try { const ok = await App.elm.clearDtc();
+    if (ok) { setStatus("تم إرسال أمر المسح وردّت السيارة بالموافقة. سأعيد قراءة الأعطال للتأكد.", "ok"); await readDtcs(); }
+    else setStatus("لم تؤكد السيارة المسح. قد يكون المحرك يعمل أو السويتش ليس على ON. أعد قراءة الأعطال للتحقق.", "warn");
+  } catch (e) { setStatus("فشل أمر المسح: " + arErr(e), "bad"); }
+}
+
+/* ui wiring */
+function showTab(n) { [1, 2, 3].forEach(i => { $("p" + i).classList.toggle("hide", i !== n); $("t" + i).classList.toggle("on", i === n); }); }
+$("t1").onclick = () => showTab(1); $("t2").onclick = () => showTab(2); $("t3").onclick = () => showTab(3);
+$("btnConnect").onclick = connectBle;
+$("btnDemo").onclick = () => startSession(new SimLink(), true);
+$("btnDisc").onclick = () => { const l = App.link, e = App.elm; App.polling = false; App.elm = null; if (e) e.closed = true; try { l && l.close(); } catch (x) {} connectedUI(false); App.device = null; $("simBanner").style.display = "none"; setPill("pAdapter", "المحول: —"); setPill("pProto", "البروتوكول: —"); setStatus("تم قطع الاتصال.", ""); };
+$("btnRead").onclick = readDtcs;
+$("btnClear").onclick = () => { $("chkOk").checked = false; $("btnDoClear").disabled = true; $("modal").classList.add("on"); };
+$("chkOk").onchange = () => { $("btnDoClear").disabled = !$("chkOk").checked; };
+$("btnNoClear").onclick = () => $("modal").classList.remove("on");
+$("btnDoClear").onclick = () => { if ($("chkOk").checked) doClear(); };
+const copy = (t, ok) => { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => setStatus(ok, "ok"), () => setStatus("تعذر النسخ تلقائياً.", "warn")); };
+$("btnCopy").onclick = () => copy(App.lastDtc, "تم نسخ نتيجة الأعطال.");
+$("btnLogCopy").onclick = () => copy(LOG.join("\n"), "تم نسخ السجل.");
+connectedUI(false);
+if (!navigator.bluetooth) setStatus("ملاحظة: هذا المتصفح لا يدعم البلوتوث للمواقع. استخدم Chrome على أندرويد أو الكمبيوتر. يمكنك تجربة «بدون سيارة» لمعاينة الصفحة.", "warn");
+/* test helpers: ?demo=1&tab=2&read=1 */
+(function () { const q = new URLSearchParams(location.search); if (q.get("tab")) showTab(+q.get("tab"));
+  if (q.get("demo") === "1") startSession(new SimLink(), true).then(async () => { if (q.get("read") === "1") await readDtcs(); window.__ready = true; }); })();
+</script>
+</body>
+</html>
