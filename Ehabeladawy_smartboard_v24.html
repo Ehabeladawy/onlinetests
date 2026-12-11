@@ -3214,55 +3214,56 @@ body.day-mode #aiFullPageSolveBtn {
     border: 1.5px solid #93c5fd;
     border-inline-start: 5px solid #2563eb;
     border-radius: 10px;
-    padding: 9px 14px;
+    padding: 8px 14px;
     margin-bottom: 12px;
     direction: rtl;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
 }
 .sb-exam-brand-text {
     text-align: center;
-    line-height: 1.65;
+    line-height: 1.42;
 }
 .sb-exam-brand-logo {
-    width: 50px;
-    height: 50px;
-    object-fit: contain;
-    border-radius: 50%;
-    border: 2px solid #2563eb;
-    background: #ffffff;
-    padding: 2px;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
-}
-.sb-exam-brand-footer {
-    background: linear-gradient(135deg, #f8fafc, #eff6ff);
-    border: 1.5px solid #bfdbfe;
-    border-radius: 10px;
-    padding: 8px 14px;
-    margin-top: 16px;
-    direction: rtl;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-}
-.sb-exam-brand-footer-txt {
-    font-weight: 900;
-    font-size: 0.94em;
-    color: #1e3a8a;
-}
-.sb-exam-brand-logo-sm {
-    width: 34px;
-    height: 34px;
+    width: 2.35em;
+    height: 2.35em;
     object-fit: contain;
     border-radius: 50%;
     border: 1.5px solid #2563eb;
     background: #ffffff;
     padding: 1.5px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.16);
+}
+.sb-exam-brand-footer {
+    background: linear-gradient(135deg, #f8fafc, #eff6ff);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 6px 14px;
+    margin-top: 16px;
+    direction: rtl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+.sb-exam-brand-footer-txt {
+    font-weight: 900;
+    font-size: 0.94em;
+    line-height: 1.35;
+    color: #1e3a8a;
+}
+.sb-exam-brand-logo-sm {
+    width: 1.32em;
+    height: 1.32em;
+    object-fit: contain;
+    border-radius: 50%;
+    border: 1px solid #2563eb;
+    background: #ffffff;
+    padding: 1px;
     flex-shrink: 0;
 }
 .sb-exam-brand-line1 {
@@ -3456,16 +3457,24 @@ body.day-mode #aiFullPageSolveBtn {
     position: relative;
     margin-top: 6px;
 }
+.sb-essay-unified-box {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+}
 .sb-essay-para-row {
     display: flex;
     flex-direction: row;
     direction: ltr;
     align-items: stretch;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1.5px solid #cbd5e1;
-    background: #f8fafc;
-    margin-bottom: 8px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    margin-bottom: 0;
+}
+.sb-essay-para-row + .sb-essay-para-row {
+    margin-top: 1.1em;
 }
 .sb-writing-hint-box {
     margin-top: 8px;
@@ -3505,7 +3514,7 @@ body.day-mode #aiFullPageSolveBtn {
 .sb-essay-para-row.role-conclusion .sb-essay-side-label { background: linear-gradient(180deg, #e11d48, #be123c); }
 .sb-essay-para-body {
     flex: 1;
-    padding: 10px 14px;
+    padding: 8px 14px;
     color: var(--sb-exam-ans-color, #1d4ed8);
     font-weight: 700;
     line-height: 1.85;
@@ -16259,7 +16268,8 @@ function renderWritingSectionHtml(sec, sType, forceEssayMode = false) {
         return { html, summaryText: singleText };
     }
 
-    // Essay (Secondary Stage / Multi-paragraph): 1st = Introduction, middle(s) = Body, last = Conclusion
+    // Essay (Secondary Stage / Multi-paragraph): ONE unified box, no separating boxes between paragraphs, blank line gap + vertical left labels
+    html += `<div class="sb-essay-unified-box" dir="ltr">`;
     rawParas.forEach((pTxt, idx) => {
         let roleClass = 'role-body';
         let roleLabel = 'Body';
@@ -16275,6 +16285,7 @@ function renderWritingSectionHtml(sec, sType, forceEssayMode = false) {
             <div class="sb-essay-para-body">${highlightEnglishPunctuationHtml(pTxt)}</div>
         </div>`;
     });
+    html += `</div>`;
     html += `<div class="sb-writing-hint-box" dir="rtl">💡 <b>وصف وتلميح تعليمي:</b> تم تلوين جميع علامات الترقيم والحروف الكبيرة (Punctuation &amp; Capitalization) باللون الأحمر، وترك مسافة بادئة في أول كل Paragraph، كما تم الالتزام بوضع (Introduction — Body — Conclusion) لتدريبك على حل هذا السؤال.</div>`;
     html += `</div>`;
     return { html, summaryText: rawParas.join('\n\n') };
@@ -16636,8 +16647,8 @@ function renderSolvedDocCardToCanvas(ctx, docDiv, boxX, boxY, boxW, boxH) {
     const ansColor = docDiv.style.getPropertyValue('--sb-exam-ans-color') || '#1d4ed8';
     const isHiddenAns = docDiv.classList.contains('answers-hidden');
 
-    // 1. Draw colored backgrounds/borders of visual blocks (brand header, brand footer, title banner, gray section headers, sub-headers, word bank, passage boxes, correct MCQ boxes, essay rows, writing hint)
-    docDiv.querySelectorAll('.sb-exam-brand-header, .sb-exam-brand-footer, .sb-exam-title-banner, .sb-exam-sec-hdr, .sb-exam-sec-num, .sb-exam-sub-hdr, .sb-exam-word-bank, .sb-exam-passage-box, .sb-exam-opt.is-correct, .sb-exam-opt-tick, .sb-exam-inline-ans, .sb-exam-answer-row, .sb-exam-paragraph-box, .sb-essay-para-row, .sb-essay-side-label, .sb-writing-hint-box').forEach(node => {
+    // 1. Draw colored backgrounds/borders of visual blocks (brand header, brand footer, title banner, gray section headers, sub-headers, word bank, passage boxes, correct MCQ boxes, unified essay box, side labels, writing hint)
+    docDiv.querySelectorAll('.sb-exam-brand-header, .sb-exam-brand-footer, .sb-exam-title-banner, .sb-exam-sec-hdr, .sb-exam-sec-num, .sb-exam-sub-hdr, .sb-exam-word-bank, .sb-exam-passage-box, .sb-exam-opt.is-correct, .sb-exam-opt-tick, .sb-exam-inline-ans, .sb-exam-answer-row, .sb-exam-paragraph-box, .sb-essay-unified-box, .sb-essay-side-label, .sb-writing-hint-box').forEach(node => {
         const r = node.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) return;
         const x = boxX + (r.left - docRect.left) * scaleX;
@@ -16695,11 +16706,11 @@ function renderSolvedDocCardToCanvas(ctx, docDiv, boxX, boxY, boxW, boxH) {
             ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 1.4;
             ctx.strokeRect(x, y, w, h);
-        } else if (node.classList.contains('sb-essay-para-row')) {
+        } else if (node.classList.contains('sb-essay-unified-box')) {
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = node.classList.contains('role-intro') ? '#2dd4bf' : (node.classList.contains('role-conclusion') ? '#fb7185' : '#a78bfa');
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
             ctx.strokeRect(x, y, w, h);
         } else if (node.classList.contains('sb-essay-side-label')) {
             const row = node.closest('.sb-essay-para-row');
