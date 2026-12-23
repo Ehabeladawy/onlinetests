@@ -1438,7 +1438,7 @@
          مثال لإضافة سؤال من 5 خيارات (يختار الطالب إجابتين من 5):
          { q: "Choose TWO correct answers: ...", options: ["opt1", "opt2", "opt3", "opt4", "opt5"], correct: ["opt1", "opt4"] }
       */
-      var quizData = [{"q":"1. A place where students can buy food and eat is called a/an ........ .","options":["laboratory","cafeteria","court","art studio"],"correct":"cafeteria"},{"q":"2. In the ........ I work on my painting and drawing .","options":["art studio","sports field","library","laboratory"],"correct":"art studio"},{"q":"3. Brushing your teeth twice a day is a good ........ .","options":["hobby","ruler","sport","habit"],"correct":"habit"},{"q":"4. You should always focus ........ your health and wellbeing.","options":["at","on","in","with"],"correct":"on"},{"q":"5. Omar felt ........ because he lost his phone on the bus.","options":["happy","calm","upset","proud"],"correct":"upset"},{"q":"6. The opposite of the word 'fantastic' is '........'.","options":["useful","helpful","wonderful","bad"],"correct":"bad"},{"q":"1. She is ........ better than me at playing chess.","options":["much","to","as","the same"],"correct":"much"},{"q":"2. She has lived in London ........ three years.","options":["since","ago","for","when"],"correct":"for"},{"q":"3. She ........ to the park yesterday.","options":["went","goes","gone","going"],"correct":"went"},{"q":"4. Mazen ........ healthier if he stopped drinking soda.","options":["will be","be","is","would be"],"correct":"would be"},{"q":"5. She is ........ the most talented singer in the competition.","options":["much","very","a bit","by far"],"correct":"by far"},{"q":"6. I ........ about India last year.","options":["learn","learns","learned","learning"],"correct":"learned"}];
+      var quizData = [{"q":"Shady has a lot of ______ about health and wellbeing. She wants to study science.","options":["curiosity","stress","personality","relaxation"],"correct":"curiosity"},{"q":"It's important to ______ slowly when you feel scared or nervous.","options":["compete","breathe","enjoy","join"],"correct":"breathe"},{"q":"He is a ______ student. He doesn't laugh or joke.","options":["confident","patient","serious","curious"],"correct":"serious"},{"q":"Aunt Mayer always has lots of ideas and makes a lot of things. She is ______.","options":["calm","creative","generous","shy"],"correct":"creative"},{"q":"To grid up your courage means to ______.","options":["be brave","be honest","give up","discourage"],"correct":"be brave"},{"q":"In science class we ______ how plants use sunlight and water to grow.","options":["improve","break","explore","help"],"correct":"explore"},{"q":"If I didn't have much work, I ______ help you.","options":["'ll","'d","can","may"],"correct":"'d"},{"q":"My uncle ______ in a small village when he was young.","options":["lives","has lived","lived","living"],"correct":"lived"},{"q":"I'd prefer ______ to math club.","options":["going","go","to go","went"],"correct":"going"},{"q":"My mom is ______ the kindest person in our family.","options":["in far","far","slightly","by for"],"correct":"by for"},{"q":"Amira ______ all her life in Aswan.","options":["has lived","lived","living","live"],"correct":"has lived"},{"q":"Mazen would be healthier if he ______ drinking so many sodas.","options":["didn't stop","stopped","has stopped","stops"],"correct":"stopped"}];
 
       var OPTION_LETTERS = ["A", "B", "C", "D", "E"];
       var TOOLTIP_5050_TEXT = "✨ مستر ايهاب بيفكرك انك ممكن تحذف اجابتين كمساعدة منه - لكن لمرة واحدة فقط";
@@ -1740,6 +1740,7 @@
         var startHint = document.getElementById("start-hint");
 
         studentName = nameInput ? nameInput.value.trim() : "";
+        if (studentName.length >= 2) { try { localStorage.setItem("ehab_hw_student_name", studentName); localStorage.setItem("ehab_hw_student_avatar", studentAvatar); } catch (e) {} }
         if (studentName.length < 2) {
           if (startHint) startHint.classList.add("visible");
           if (nameBox) {
@@ -2155,6 +2156,7 @@
               }
               chip.classList.add("selected");
               studentAvatar = chip.getAttribute("data-avatar") || "🧑‍🎓";
+              try { localStorage.setItem("ehab_hw_student_avatar", studentAvatar); } catch (e) {}
               SoundFX.playHoverClick();
             });
           })(avatarChips[i]);
@@ -2162,6 +2164,17 @@
 
         var nameInput = document.getElementById("studentName");
         var startHint = document.getElementById("start-hint");
+        try {
+          var _savedHwName = localStorage.getItem("ehab_hw_student_name");
+          if (_savedHwName && nameInput) nameInput.value = _savedHwName;
+          var _savedHwAvatar = localStorage.getItem("ehab_hw_student_avatar");
+          if (_savedHwAvatar) {
+            studentAvatar = _savedHwAvatar;
+            for (var _ak = 0; _ak < avatarChips.length; _ak++) {
+              avatarChips[_ak].classList.toggle("selected", avatarChips[_ak].getAttribute("data-avatar") === _savedHwAvatar);
+            }
+          }
+        } catch (e) {}
         if (nameInput) {
           nameInput.addEventListener("input", function () {
             if (startHint) startHint.classList.remove("visible");
