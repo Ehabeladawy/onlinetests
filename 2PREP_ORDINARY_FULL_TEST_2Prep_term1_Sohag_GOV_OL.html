@@ -1,3 +1,77 @@
+
+Gemini
+محادثة جديدة
+المكتبة
+الصور
+مجدوَل
+تخصيص
+
+المزيد
+دفتر ملاحظات جديد
+تصحيح نص الاختبار
+Prep 3 Model
+Prep 3 Exam JSON
+Exam Transcription Solution
+Fayoum English Exam
+Sogahe Curriculum Assessment
+Suez Governorate Exam
+Ismailia Gov Exam
+AI & School Life
+Exam OCR Transcription
+إصلاح كود أسئلة المحادثة (Dialogue) في اختبار الـ HTML لقد قمت بفحص كود الـ HTML الخاص بك
+Port Said Governorate
+3Prep Term1 Model 16
+استخراج ملف الاختبار
+امتحان محافظة الفيوم
+Exam OCR Transcriber
+Dakahlia English Exam
+Academic Exam Transcription
+4prim Unit 3 Exercises
+Fifteenth Guidance Model
+امتحان سوهاج الإعدادي
+Assuit & Sohag Practice
+English Exam Transcription
+امتحان محافظة كفر الشيخ
+امتحان محافظة أسيوط
+Exam Transcription Solution
+3Prep Term 1 Model 14
+تعديل اختبار الترجمة
+Mahmoud Mokhtar Test
+Menofia English Exam
+محادثة مع Gemini
+حزين للغاية لحفك عبارات وكلمات ونص الاستماع من هذا الاختبار - صلح واضف الناقص واضف نص الاستماع وسلم لي html
+
+لقد أوقفت هذا الرد
+اين الملف ؟
+
+تفضل، إليك ملف الاختبار المعدّل والكامل بصيغة HTML بعد إضافة نص الاستماع والأسئلة الناقصة وتصحيح المحادثة:
+
+رمز HTML
+2PREP_ORDINARY_FULL_TEST_2Prep_term1_Sohag_GOV_OL-v2
+ HTML 
+أبرز التعديلات التي تمت في الملف (2PREP_ORDINARY_FULL_TEST_2Prep_term1_Sohag_GOV_OL-v2.html):
+
+إضافة نص الاستماع الكامل من صورة «استماع سوهاج.jpg» ليظهر صوتياً ومكتوباً في قسم الاستماع.
+
+إضافة أسئلة الاستماع المفقودة (B. Listen again and answer the following questions) بالكامل (3 أسئلة) مع الحفاظ على إجمالي الاختبار 32 سؤالاً.
+
+تصحيح أسئلة المحادثة (Dialogue) باستخدام postLines لضمان عرض جميع الأسطر الثابتة بشكل صحيح ومتسلسل داخل الكارت الموحد دون أي حذف.
+
+ضبط ترقيم الأسئلة ومطابقة معرفات الفراغات (GAP_IDS من 10 إلى 13) مع نص قطعة الفجوات.   
+استماع سوهاج.jpg
++ 2
+
+يتم الآن استخدام نموذج أكثر تطورًا
+لقد استخدمنا المزيد من الاستدلال لنقدّم لك تلقائيًا ردًا أفضل على هذا السؤال.
+
+
+
+
+
+
+‫Gemini هو نموذج ذكاء اصطناعي وقد يعرض معلومات خاطئة.
+
+جارٍ تحليل البيانات
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -463,15 +537,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
     const GRADE_LEVEL = "الصف الثاني الإعدادي";
     const EXAM_MINUTES = 30;
 
-    // نص الاستماع من صورة 22.jpg
-    const listeningTextStr = "Listening audio text is not provided in the image; answers are based on standard exam context.";
+    // نص الاستماع من صورة استماع سوهاج.jpg
+    const listeningTextStr = "Ali is a young student who loves inventing things. He made a model of his invention with his father. He invented a machine to help students choose healthy snacks because many students bring unhealthy snacks. The machine has a small screen that shows information about food and helps students choose the best option.";
 
     // نص قطعة الفهم من صورة 2ع.jpg
     const readingPassageText = "\u003cp\u003eHuda trained for five months for a long race, focusing on running, breathing practice, and healthy eating to build energy. On race day, she was excited yet nervous. The start went well; she ran at a good pace with the crowd cheering. However, halfway through, Huda tripped and fell, causing her knee to bleed. She was upset and weak. The helper asked \u003cspan class=\"target-word\"\u003eher\u003c/span\u003e, \u0026#39;Do you want to stop?\u0026#39;. Huda refused to quit. She ran again. Her knee hurt, but she refused to give up after months of training. Though she finished slower than planned, the crowd cheered, and Huda felt proud. She didn\u0026#39;t win the race, but she won against her fear.\u003c/p\u003e";
 
     const fillBlankWords = ["pieces","stunning","imagination","perfect","modern"];
-    const GAP_IDS = [7,8,9,10];
-    const gapParagraphHtml = "Last week, we visited a modern art museum. All the \u003cinput type=\"text\" id=\"gap-input-7\" data-gap-id=\"7\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 7)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(7)\" oninput=\"saveGapInput(7, this.value)\" autocomplete=\"off\"\u003e were special and original. The sculptures looked very \u003cinput type=\"text\" id=\"gap-input-8\" data-gap-id=\"8\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 8)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(8)\" oninput=\"saveGapInput(8, this.value)\" autocomplete=\"off\"\u003e because they were different from anything else. Making art requires a lot of \u003cinput type=\"text\" id=\"gap-input-9\" data-gap-id=\"9\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 9)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(9)\" oninput=\"saveGapInput(9, this.value)\" autocomplete=\"off\"\u003e and creativity. Artwork doesn\u0026#39;t need to be \u003cinput type=\"text\" id=\"gap-input-10\" data-gap-id=\"10\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 10)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(10)\" oninput=\"saveGapInput(10, this.value)\" autocomplete=\"off\"\u003e to be valuable or beautiful.";
+    const GAP_IDS = [10, 11, 12, 13];
+    const gapParagraphHtml = "Last week, we visited a modern art museum. All the <input type=\"text\" id=\"gap-input-10\" data-gap-id=\"10\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 10)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(10)\" oninput=\"saveGapInput(10, this.value)\" autocomplete=\"off\"> were special and original. The sculptures looked very <input type=\"text\" id=\"gap-input-11\" data-gap-id=\"11\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 11)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(11)\" oninput=\"saveGapInput(11, this.value)\" autocomplete=\"off\"> because they were different from anything else. Making art requires a lot of <input type=\"text\" id=\"gap-input-12\" data-gap-id=\"12\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 12)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(12)\" oninput=\"saveGapInput(12, this.value)\" autocomplete=\"off\"> and creativity. Artwork doesn't need to be <input type=\"text\" id=\"gap-input-13\" data-gap-id=\"13\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 13)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(13)\" oninput=\"saveGapInput(13, this.value)\" autocomplete=\"off\"> to be valuable or beautiful.";
 
     const dialogueContextText = "Ali and Said are talking about Khan El Khalili.";
 
@@ -542,7 +616,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
     // مصفوفة أسئلة الاختبار المطابقة تماماً لصورتي 22.jpg و 2ع.jpg (32 سؤالاً)
     // =========================================================================
     function getMasterQuestionsList() {
-        return [{"id":1,"q":"1. 1. Ali made a model of his invention with his .........","o":["father","sister","mother","brother"],"a":"father","section":"A. Listen to the text and choose the correct answer from a, b, c or d:","sectionType":"listening"},{"id":2,"q":"2. 2. Ali invented his machine because many students bring ......... snacks.","o":["unhealthy","shiny","healthy","sweet"],"a":"unhealthy"},{"id":3,"q":"1. Working women try hard to ......... their personal life with their work.","o":["increase","limit","decrease","balance"],"a":"balance","section":"B. Reading — 2. Choose the correct answer from a, b, c or d :"},{"id":4,"q":"2. You can change your website ......... to control who can see your information.","o":["sitting","sits","setting","sets"],"a":"setting"},{"id":5,"q":"3. We add the suffix \u0026#39;.........\u0026#39; to form the adjective from the word \u0026#39;emotion\u0026#39;.","o":["-ly","-able","-ic","-al"],"a":"-al"},{"id":6,"q":"4. To be a role model for others means to ......... them.","o":["inspire","empire","entire","conspire"],"a":"inspire"},{"id":7,"type":"gap","q":"(1) Complete gap #1 in the passage:","a":"pieces","section":"Read and complete the text with the words in the box :","sectionType":"gaps"},{"id":8,"type":"gap","q":"(2) Complete gap #2 in the passage:","a":"stunning"},{"id":9,"type":"gap","q":"(3) Complete gap #3 in the passage:","a":"imagination"},{"id":10,"type":"gap","q":"(4) Complete gap #4 in the passage:","a":"perfect"},{"id":11,"q":"1. A.1. The underlined pronoun \u0026#39;her\u0026#39; refers to .........","o":["Huda","helper","running","race"],"a":"Huda","section":"4. Read the following text, then answer the questions:","sectionType":"passage"},{"id":12,"q":"2. A.2. Which word best describes Huda\u0026#39;s attitude?","o":["Determined","Careless","Lazy","Negative"],"a":"Determined"},{"id":13,"q":"3. B.3. How long had Huda been training for the long race?","o":["Five months","Two weeks","One year","Three days"],"a":"Five months"},{"id":14,"q":"4. B.4. How did Huda feel on the race day?","o":["Excited yet nervous","Angry and bored","Sleepy and calm","Confident only"],"a":"Excited yet nervous"},{"id":15,"q":"5. B.5. What lesson does the story teach us?","o":["Never give up on goals","Always run first","Avoid training","Ignore the crowd"],"a":"Never give up on goals"},{"id":16,"q":"1. Amal was lazy. (   )","o":["False","True","Not mentioned","Both"],"a":"False","section":"5. Story - A. Write True (T) or False (F):"},{"id":17,"q":"2. Amal made sure she never copied others\u0026#39; work without permission. (   )","o":["True","False","Not mentioned","Both"],"a":"True"},{"id":18,"q":"3. Malik used his creativity to draw maps of the island. (   )","o":["True","False","Not mentioned","Both"],"a":"True"},{"id":19,"q":"4. They sailed back home under the pink sky. (   )","o":["True","False","Not mentioned","Both"],"a":"True"},{"id":20,"q":"1. Who helped Amal when she felt frustrated?","o":["Her friends and teacher","A stranger in town","No one at all","Her neighbor"],"a":"Her friends and teacher","section":"5. Story - B. Answer the following questions:"},{"id":21,"q":"2. What did the group of friends find one sunny morning?","o":["An old map or clue","A broken boat","A lost pet","A gold coin"],"a":"An old map or clue"},{"id":22,"q":"1. The teacher explains the lesson using his smartboard. (is)","o":["The lesson is explained using the smartboard.","The lesson is explaining using the smartboard.","The lesson was explained using the smartboard.","The lesson is explain using the smartboard."],"a":"The lesson is explained using the smartboard.","section":"6. Rewrite the following sentences:"},{"id":23,"q":"2. They played well, but they lost. (Although)","o":["Although they played well, they lost.","Although they lost, they played well.","Although they play well, they lost.","Although playing well, they lost."],"a":"Although they played well, they lost."},{"id":24,"q":"3. It\u0026#39;s important to make a study plan. (should)","o":["You should make a study plan.","You should making a study plan.","You should made a study plan.","You should to make a study plan."],"a":"You should make a study plan."},{"id":25,"q":"4. No month is colder than January in Egypt. (coldest)","o":["January is the coldest month in Egypt.","January is colder month in Egypt.","January is coldest in Egypt.","January is the colder month in Egypt."],"a":"January is the coldest month in Egypt."},{"id":26,"q":"1. Said : Yes, I have. It\u0026#39;s famous for its bazaars.","o":["Have","Did","Do","Are"],"a":"Have","type":"dialogue","preLine":"Ali : (1) .................... you ever visited Khan El Khalili?","postLine":"Ali : (2) .................... do people like to visit Khan El Khalili?","section":"7. Complete the following dialog:","sectionType":"dialogue"},{"id":27,"q":"2. Ali : What kind of souvenirs can they buy?","o":["Why","Where","When","Who"],"a":"Why","type":"dialogue","preLine":"Said : Because they can enjoy shopping and buy (3) ....................","postLine":"Said : They can buy handmade jewelry."},{"id":28,"q":"3. Said : Do you like to visit it?","o":["souvenirs","tickets","maps","cars"],"a":"souvenirs","type":"dialogue","preLine":"Ali : It\u0026#39;s fantastic.","postLine":"Ali : (4) .................... I like to visit it very much."},{"id":29,"q":"4. Ali : (4) .................... I like to visit it very much.","o":["Yes, of course.","No, I don't.","I'm not sure.","Maybe later."],"a":"Yes, of course.","type":"dialogue"}];
+        return [{"id": 1, "q": "1. Ali made a model of his invention with his .........", "o": ["sister", "mother", "father", "brother"], "a": "father", "section": "1. A. Listen to the text and choose the correct answer from a, b, c or d:", "sectionType": "listening"}, {"id": 2, "q": "2. Ali invented his machine because many students bring ......... snacks.", "o": ["unhealthy", "shiny", "healthy", "sweet"], "a": "unhealthy"}, {"id": 3, "q": "1. What does Ali love?", "o": ["Inventing things", "Playing football", "Cooking food", "Painting pictures"], "a": "Inventing things", "subSection": "B. Listen again and answer the following questions:"}, {"id": 4, "q": "2. What did Ali invent?", "o": ["A machine to help students choose healthy snacks", "A small screen for playing games", "A new model car with his father", "A robot that cleans the school"], "a": "A machine to help students choose healthy snacks"}, {"id": 5, "q": "3. What is the purpose of the small screen on Ali's invention?", "o": ["It shows information about food and helps students choose the best option.", "It plays music for students during break time.", "It shows the school timetable and exam dates.", "It turns off the machine automatically."], "a": "It shows information about food and helps students choose the best option."}, {"id": 6, "q": "1. Working women try hard to ......... their personal life with their work.", "o": ["increase", "limit", "decrease", "balance"], "a": "balance", "section": "2. Choose the correct answer from a, b, c or d:"}, {"id": 7, "q": "2. You can change your website ......... to control who can see your information.", "o": ["sitting", "sits", "setting", "sets"], "a": "setting"}, {"id": 8, "q": "3. We add the suffix \".........\" to form the adjective from the word \"emotion\".", "o": ["-ly", "-able", "-ic", "-al"], "a": "-al"}, {"id": 9, "q": "4. To be a role model for others means to ......... them.", "o": ["inspire", "empire", "entire", "conspire"], "a": "inspire"}, {"id": 10, "type": "gap", "q": "(1) Complete gap #1 in the passage:", "a": "pieces", "section": "3. Read and complete the text with the words in the box:", "sectionType": "gaps"}, {"id": 11, "type": "gap", "q": "(2) Complete gap #2 in the passage:", "a": "stunning"}, {"id": 12, "type": "gap", "q": "(3) Complete gap #3 in the passage:", "a": "imagination"}, {"id": 13, "type": "gap", "q": "(4) Complete gap #4 in the passage:", "a": "perfect"}, {"id": 14, "q": "1. The underlined pronoun \"her\" refers to .........", "o": ["Huda", "helper", "running", "race"], "a": "Huda", "section": "4. Read the following text, then answer the questions:", "sectionType": "passage", "subSection": "A. Choose the correct answer from a, b, c or d:"}, {"id": 15, "q": "2. Which word best describes Huda's attitude?", "o": ["Careless", "Determined", "Lazy", "Negative"], "a": "Determined"}, {"id": 16, "q": "3. How long had Huda been training for the long race?", "o": ["Five months", "Two weeks", "One year", "Three days"], "a": "Five months", "subSection": "B. Answer the following questions:"}, {"id": 17, "q": "4. How did Huda feel on the race day?", "o": ["Excited yet nervous", "Angry and bored", "Sleepy and calm", "Confident only"], "a": "Excited yet nervous"}, {"id": 18, "q": "5. What lesson does the story teach us?", "o": ["Never give up on our goals even when we face difficulties", "Always run first at the start of a race", "Avoid training before a long race", "Stop immediately if you feel tired"], "a": "Never give up on our goals even when we face difficulties"}, {"id": 19, "q": "1. Amal was lazy.", "o": ["True", "False"], "a": "False", "section": "5. Story", "subSection": "A. Write True (T) or False (F):"}, {"id": 20, "q": "2. Amal made sure she never copied others' work without permission.", "o": ["True", "False"], "a": "True"}, {"id": 21, "q": "3. Malik used his creativity to draw maps of the island.", "o": ["True", "False"], "a": "True"}, {"id": 22, "q": "4. They sailed back home under the pink sky.", "o": ["True", "False"], "a": "True"}, {"id": 23, "q": "1. Who helped Amal when she felt frustrated?", "o": ["Her friends and teacher", "A stranger in town", "No one at all", "Her neighbor"], "a": "Her friends and teacher", "subSection": "B. Answer the following questions:"}, {"id": 24, "q": "2. What did the group of friends find one sunny morning?", "o": ["An old map or clue", "A broken boat", "A lost pet", "A gold coin"], "a": "An old map or clue"}, {"id": 25, "q": "1. The teacher explains the lesson using his smartboard. (is)", "o": ["The lesson is explained using his smartboard.", "The lesson is explaining using his smartboard.", "The lesson was explained using his smartboard.", "The lesson is explain using his smartboard."], "a": "The lesson is explained using his smartboard.", "section": "6. Rewrite the following sentences:"}, {"id": 26, "q": "2. They played well, but they lost. (Although)", "o": ["Although they played well, they lost.", "Although they lost, they played well.", "Although they play well, they lost.", "Although playing well, they lost."], "a": "Although they played well, they lost."}, {"id": 27, "q": "3. It's important to make a study plan. (should)", "o": ["You should make a study plan.", "You should making a study plan.", "You should made a study plan.", "You should to make a study plan."], "a": "You should make a study plan."}, {"id": 28, "q": "4. No month is colder than January in Egypt. (coldest)", "o": ["January is the coldest month in Egypt.", "January is colder month in Egypt.", "January is coldest in Egypt.", "January is the colder month in Egypt."], "a": "January is the coldest month in Egypt."}, {"id": 29, "type": "dialogue", "section": "7. Complete the following dialog:", "sectionType": "dialogue", "q": "Ali : (1) <span class=\"dialogue-dots\">....................</span> you ever visited Khan El Khalili?", "o": ["Have", "Did", "Do", "Are"], "a": "Have", "postLines": ["Said : Yes, I have. It's famous for its bazaars."]}, {"id": 30, "type": "dialogue", "q": "Ali : (2) <span class=\"dialogue-dots\">....................</span> do people like to visit Khan El Khalili?", "o": ["Why", "Where", "When", "Who"], "a": "Why"}, {"id": 31, "type": "dialogue", "q": "Said : Because they can enjoy shopping and buy (3) <span class=\"dialogue-dots\">....................</span>.", "o": ["souvenirs", "tickets", "maps", "cars"], "a": "souvenirs", "postLines": ["Ali : What kind of souvenirs can they buy?", "Said : They can buy handmade jewelry.", "Ali : It's fantastic.", "Said : Do you like to visit it?"]}, {"id": 32, "type": "dialogue", "q": "Ali : (4) <span class=\"dialogue-dots\">....................</span>, I like to visit it very much.", "o": ["Yes, of course", "No, I don't", "I'm not sure", "Maybe later"], "a": "Yes, of course"}];
     }
 
     let student = { name: '' };
@@ -1316,3 +1390,5 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 </script>
 </body>
 </html>
+2PREP_ORDINARY_FULL_TEST_2Prep_term1_Sohag_GOV_OL-v2.html
+جارٍ عرض "2PREP_ORDINARY_FULL_TEST_2Prep_term1_Sohag_GOV_OL-v2.html".
