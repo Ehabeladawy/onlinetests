@@ -227,6 +227,75 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
     font-size: clamp(1rem, 2.5vw, 1.15rem); direction: ltr; text-align: left;
     font-family: 'Poppins', sans-serif; margin-bottom: 14px;
 }
+.gaps-hint-note {
+    direction: rtl;
+    text-align: right;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    border-right: 4px solid #f59e0b;
+    color: #fde68a;
+    padding: 8px 14px;
+    border-radius: 10px;
+    margin: 0 0 12px 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.65;
+}
+.gaps-hint-note i { color: #fbbf24; margin-left: 5px; }
+.dialogue-unified-box {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    direction: ltr;
+    text-align: left;
+    font-family: 'Poppins', sans-serif;
+}
+.dialogue-unified-context {
+    color: #38bdf8;
+    font-weight: 900;
+    font-size: clamp(1.02rem, 2.5vw, 1.18rem);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1.5px dashed rgba(56, 189, 248, 0.35);
+}
+.dialogue-unified-line {
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: clamp(1rem, 2.5vw, 1.14rem);
+    line-height: 1.8;
+    padding: 5px 4px;
+}
+.dialogue-unified-blank {
+    color: #fde68a;
+    font-weight: 800;
+    font-size: clamp(1rem, 2.5vw, 1.14rem);
+    line-height: 1.8;
+    padding: 8px 4px 4px 4px;
+}
+.dialogue-options-card {
+    background: rgba(0, 0, 0, 0.42);
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin: 6px 0 14px 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    transition: 0.25s;
+    width: 100%;
+    text-align: left;
+    direction: ltr;
+}
+.dialogue-options-card:hover { border-color: var(--primary); }
+.dialogue-options-card.unanswered-card { border-color: var(--danger) !important; box-shadow: 0 0 22px rgba(239, 68, 68, 0.55) !important; }
+body.exam-locked-mode .dialogue-unified-box,
+body.exam-locked-mode .dialogue-unified-line,
+body.exam-locked-mode .dialogue-unified-blank,
+body.exam-locked-mode .dialogue-options-card,
+body.exam-locked-mode .gaps-hint-note {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
 
 .sticky-word-bank-wrapper {
     position: sticky; top: 68px; z-index: 120;
@@ -741,9 +810,9 @@ body.exam-locked-mode input.blank-input {
     let studentIP = "Unknown";
     let answerOverrides = {};
 
-    const MASTER_QUESTIONS_DATA = [{"id":1,"q":"1. The suffix '-ity' gives the ......","o":["noun","verb","adjective","adverb"],"a":"noun","section":"1. Choose the correct answer from a, b, c or d:"},{"id":2,"q":"2. He was very delighted after the match. The antonym of 'delighted' is ......","o":["happy","depressed","glad","pleased"],"a":"depressed"},{"id":3,"q":"3. To ...... means to keep things equal or in the right amount.","o":["imagine","limit","balance","make"],"a":"balance"},{"id":4,"q":"4. Climbing the mountain was a big ......, but the team succeeded together.","o":["game","holiday","challenge","mistake"],"a":"challenge"},{"id":5,"type":"gap","q":"(1) Complete gap #1 in the passage:","a":"relationships","section":"2. Read and complete the text with the words in the box:","sectionType":"gaps","gapsPassageHtml":"Personal identity is the understanding of who we are as individuals. It is shaped by our values, beliefs, culture, experiences, and \u003cinput type=\"text\" id=\"gap-input-5\" data-gap-id=\"5\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 5)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(5)\" oninput=\"saveGapInput(5, this.value)\" autocomplete=\"off\"\u003e Our identity \u003cinput type=\"text\" id=\"gap-input-6\" data-gap-id=\"6\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 6)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(6)\" oninput=\"saveGapInput(6, this.value)\" autocomplete=\"off\"\u003e how we think, act, and interact with others. It can change over time as we grow, learn, and face new challenges. Knowing our personal identity helps us make better \u003cinput type=\"text\" id=\"gap-input-7\" data-gap-id=\"7\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 7)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(7)\" oninput=\"saveGapInput(7, this.value)\" autocomplete=\"off\"\u003e, build confidence, and respect differences, allowing us to live more meaningfully in society. It also supports self-acceptance and \u003cinput type=\"text\" id=\"gap-input-8\" data-gap-id=\"8\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 8)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(8)\" oninput=\"saveGapInput(8, this.value)\" autocomplete=\"off\"\u003e growth through life experiences."},{"id":6,"type":"gap","q":"(2) Complete gap #2 in the passage:","a":"plays"},{"id":7,"type":"gap","q":"(3) Complete gap #3 in the passage:","a":"decisions"},{"id":8,"type":"gap","q":"(4) Complete gap #4 in the passage:","a":"personal"},{"id":9,"q":"1. 1. ...... can help to make screen time safer and better for everyone.","o":["Taking short breaks","Taking money","Giving parties","Useless contents"],"a":"Taking short breaks","section":"3. 3 Read the following text, then answer the questions:","sectionType":"passage","passageHtml":"\u003cp\u003eScreen time is the amount of time people spend using screens like phones, tablets, computers, and TVs. Today, many children and adults use screens every day. Screen time can be helpful because we learn, study, and talk to others online. It also helps us relax and have fun. However, too much screen time can cause problems. It may hurt our eyes, make us tired, and reduce physical activity. Spending long hours on screens can also affect sleep and \u003cspan class=\"target-word\"\u003econcentration\u003c/span\u003e. To stay healthy, people should balance screen time with other activities. \u003cspan class=\"target-word\"\u003eThey\u003c/span\u003e can play sports, read books, and spend time with family and friends. Taking short breaks, setting limits, and choosing useful content can make screen time safer and better for everyone. Schools and parents can guide children to use technology wisely and enjoy a healthy, active, and happy life every single day without stress or harm from screens at home, at school, and outside activities daily.\u003c/p\u003e"},{"id":10,"q":"2. 2. Schools and ...... can guide children to use technology wisely.","o":["students","parents","screens","activities"],"a":"parents"},{"id":11,"q":"3. 3. The underlined word 'concentration' can be replaced by ......","o":["vacation","decision","movement","focus"],"a":"focus"},{"id":12,"q":"4. 4. What is screen time?","o":["The time spent using screens","Playing outdoor sports only","Sleeping for many hours","Reading printed books"],"a":"The time spent using screens"},{"id":13,"q":"5. 5. What does the underlined pronoun 'They' refer to?","o":["People","Screens","Phones","Games"],"a":"People"},{"id":14,"q":"6. 6. Why do you think it is important to balance screen time with other activities?","o":["To stay healthy and avoid harm","To waste more time online","To stop learning completely","To ignore family members"],"a":"To stay healthy and avoid harm"},{"id":15,"q":"1. 1. The students considered which plants suit their ......","o":["behavior","emotion","limit","climate"],"a":"climate","section":"4. 4 Story:"},{"id":16,"q":"2. 2. The students were no longer just classmates, they were ......","o":["teachers","a team","a game","a tourist"],"a":"a team"},{"id":17,"q":"3. 3. Zeina researched school gardens online and wrote a simple ......","o":["proposal","screen","sentence","message"],"a":"proposal"},{"id":18,"q":"4. 4. Zeina thought that the school garden could be a way to ...... the school together.","o":["ask","play","bring","send"],"a":"bring"},{"id":19,"q":"5. 1. How did Zeina try to get money for the project?","o":["By writing a proposal and seeking support","By selling the school books","By cancelling the garden","By ignoring her classmates"],"a":"By writing a proposal and seeking support","singleCol":true},{"id":20,"q":"6. 2. Why do you think people respect the honest?","o":["Because honesty builds trust","Because they are always rich","Because they never work","Because they hide facts"],"a":"Because honesty builds trust"},{"id":21,"q":"1. I have done my homework. (My)","singleCol":false,"o":["My homework has been done.","My homework was done.","My homework is doing.","My homework has done."],"a":"My homework has been done.","section":"5. 5 Rewrite the following sentences:"},{"id":22,"q":"2. He is rich but he isn't happy. (Although)","singleCol":true,"o":["Although he is rich, he isn't happy.","Although he is rich, he is happy.","Although he is poor, he isn't happy.","Although he isn't rich, he isn't happy."],"a":"Although he is rich, he isn't happy."},{"id":23,"q":"3. Sara said to me, 'I will visit my grandmother tomorrow'. (that)","singleCol":true,"o":["Sara told me that she would visit her grandmother the next day.","Sara told me that she will visit her grandmother tomorrow.","Sara said to me that she visits her grandmother today.","Sara told me that I would visit my grandmother before."],"a":"Sara told me that she would visit her grandmother the next day."},{"id":24,"q":"1. We will ...... (used) driverless cars.","singleCol":false,"o":["use","used","using","uses"],"a":"use","section":"6. 6 Complete the sentences with the correct form of the word(s) in brackets:"},{"id":25,"q":"2. If students ...... (be) more respectful, classroom management would have been easier.","singleCol":true,"o":["had been","are","were","is"],"a":"had been"},{"id":26,"q":"3. We ...... (should) make noise in the classroom.","singleCol":true,"o":["shouldn't","should","must","can"],"a":"shouldn't"},{"id":27,"q":"Hana : (1) ....................","o":["I played video games.","I went to sleep early.","No, I didn't study.","It was a boring week."],"a":"I played video games.","section":"7. 7 Complete the following dialog: Farida and Hana are talking about video games.","sectionType":"dialogue","dialogueContextHtml":"Farida and Hana are talking about video games.","preLine":"Farida : What did you do last weekend?","postLine":"Farida : Does your brother love video games?"},{"id":28,"q":"Hana : (2) ....................","o":["Yes, he does.","No, he can't.","Yes, I do.","No, they aren't."],"a":"Yes, he does.","preLine":"Farida : Does your brother love video games?","postLine":"Farida : (3) .................... ?"},{"id":29,"q":"Farida : (3) .................... ?","o":["Where did you play them","When do you sleep","Who is your teacher","Why did you leave"],"a":"Where did you play them","preLine":"Hana : Yes, he does.","postLine":"Hana : We played them at home."},{"id":30,"q":"Hana : (4) ....................","o":["Yes, I did.","No, we won't.","Yes, he is.","No, I haven't."],"a":"Yes, I did.","preLine":"Farida : Did you enjoy playing?","postLine":"Farida : (5) .................... ?"},{"id":31,"q":"Farida : (5) .................... ?","o":["Can I join you next time","Did you buy a new TV","What is your name","Where is the school"],"a":"Can I join you next time","preLine":"Hana : Yes, I did.","postLine":"Hana : Sure. We'll be happy."}];
+    const MASTER_QUESTIONS_DATA = [{"id":1,"q":"1. The suffix '-ity' gives the ......","o":["noun","verb","adjective","adverb"],"a":"noun","section":"1. Choose the correct answer from a, b, c or d:"},{"id":2,"q":"2. He was very delighted after the match. The antonym of 'delighted' is ......","o":["happy","depressed","glad","pleased"],"a":"depressed"},{"id":3,"q":"3. To ...... means to keep things equal or in the right amount.","o":["imagine","limit","balance","make"],"a":"balance"},{"id":4,"q":"4. Climbing the mountain was a big ......, but the team succeeded together.","o":["game","holiday","challenge","mistake"],"a":"challenge"},{"id":5,"type":"gap","q":"(1) Complete gap #1 in the passage:","a":"relationships","section":"2. Read and complete the text with the words in the box:","sectionType":"gaps","gapsPassageHtml":"Personal identity is the understanding of who we are as individuals. It is shaped by our values, beliefs, culture, experiences, and \u003cinput type=\"text\" id=\"gap-input-5\" data-gap-id=\"5\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 5)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(5)\" oninput=\"saveGapInput(5, this.value)\" autocomplete=\"off\"\u003e. Our \u003cinput type=\"text\" id=\"gap-input-6\" data-gap-id=\"6\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 6)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(6)\" oninput=\"saveGapInput(6, this.value)\" autocomplete=\"off\"\u003e influences how we think, act, and interact with others. It can change over time as we grow, learn, and face new challenges. Knowing our personal identity helps us make better \u003cinput type=\"text\" id=\"gap-input-7\" data-gap-id=\"7\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 7)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(7)\" oninput=\"saveGapInput(7, this.value)\" autocomplete=\"off\"\u003e, build confidence, and respect differences, allowing us to live more meaningfully in society. It also supports self-acceptance and \u003cinput type=\"text\" id=\"gap-input-8\" data-gap-id=\"8\" class=\"blank-input\" placeholder=\"....................\" ondrop=\"drop(event, 8)\" ondragover=\"allowDrop(event)\" onclick=\"placeWord(8)\" oninput=\"saveGapInput(8, this.value)\" autocomplete=\"off\"\u003e growth through life experiences."},{"id":6,"type":"gap","q":"(2) Complete gap #2 in the passage:","a":"identity"},{"id":7,"type":"gap","q":"(3) Complete gap #3 in the passage:","a":"decisions"},{"id":8,"type":"gap","q":"(4) Complete gap #4 in the passage:","a":"personal"},{"id":9,"q":"1. ...... can help to make screen time safer and better for everyone.","o":["Taking short breaks","Taking money","Giving parties","Useless contents"],"a":"Taking short breaks","section":"3. Read the following text, then answer the questions:","sectionType":"passage","passageHtml":"\u003cp\u003eScreen time is the amount of time people spend using screens like phones, tablets, computers, and TVs. Today, many children and adults use screens every day. Screen time can be helpful because we learn, study, and talk to others online. It also helps us relax and have fun. However, too much screen time can cause problems. It may hurt our eyes, make us tired, and reduce physical activity. Spending long hours on screens can also affect sleep and \u003cspan class=\"target-word\"\u003econcentration\u003c/span\u003e. To stay healthy, people should balance screen time with other activities. \u003cspan class=\"target-word\"\u003eThey\u003c/span\u003e can play sports, read books, and spend time with family and friends. Taking short breaks, setting limits, and choosing useful content can make screen time safer and better for everyone. Schools and parents can guide children to use technology wisely and enjoy a healthy, active, and happy life every single day without stress or harm from screens at home, at school, and outside activities daily.\u003c/p\u003e","subSection":"A. Choose the correct answer from a, b, c or d:"},{"id":10,"q":"2. Schools and ...... can guide children to use technology wisely.","o":["students","parents","screens","activities"],"a":"parents"},{"id":11,"q":"3. The underlined word 'concentration' can be replaced by ......","o":["vacation","decision","movement","focus"],"a":"focus"},{"id":12,"q":"4. What is screen time?","o":["The time spent using screens","Playing outdoor sports only","Sleeping for many hours","Reading printed books"],"a":"The time spent using screens","subSection":"B. Answer the following questions:"},{"id":13,"q":"5. What does the underlined pronoun 'They' refer to?","o":["People","Screens","Phones","Games"],"a":"People"},{"id":14,"q":"6. Why do you think it is important to balance screen time with other activities?","o":["To stay healthy and avoid harm","To waste more time online","To stop learning completely","To ignore family members"],"a":"To stay healthy and avoid harm"},{"id":15,"q":"1. The students considered which plants suit their ......","o":["behavior","emotion","limit","climate"],"a":"climate","section":"4. Story:","subSection":"A. Choose the correct answer from a, b, c or d:"},{"id":16,"q":"2. The students were no longer just classmates, they were ......","o":["teachers","a team","a game","a tourist"],"a":"a team"},{"id":17,"q":"3. Zeina researched school gardens online and wrote a simple ......","o":["proposal","screen","sentence","message"],"a":"proposal"},{"id":18,"q":"4. Zeina thought that the school garden could be a way to ...... the school together.","o":["ask","play","bring","send"],"a":"bring"},{"id":19,"q":"1. How did Zeina try to get money for the project?","o":["By writing a proposal and seeking support","By selling the school books","By cancelling the garden","By ignoring her classmates"],"a":"By writing a proposal and seeking support","singleCol":true,"subSection":"B. Answer the following questions:"},{"id":20,"q":"2. Why do you think people respect the honest?","o":["Because honesty builds trust","Because they are always rich","Because they never work","Because they hide facts"],"a":"Because honesty builds trust"},{"id":21,"q":"1. I have done my homework. (My)","singleCol":false,"o":["My homework has been done.","My homework was done.","My homework is doing.","My homework has done."],"a":"My homework has been done.","section":"5. Rewrite the following sentences:"},{"id":22,"q":"2. He is rich but he isn't happy. (Although)","singleCol":true,"o":["Although he is rich, he isn't happy.","Although he is rich, he is happy.","Although he is poor, he isn't happy.","Although he isn't rich, he isn't happy."],"a":"Although he is rich, he isn't happy."},{"id":23,"q":"3. Sara said to me, 'I will visit my grandmother tomorrow'. (that)","singleCol":true,"o":["Sara told me that she would visit her grandmother the next day.","Sara told me that she will visit her grandmother tomorrow.","Sara said to me that she visits her grandmother today.","Sara told me that I would visit my grandmother before."],"a":"Sara told me that she would visit her grandmother the next day."},{"id":24,"q":"1. We will ...... (used) driverless cars.","singleCol":false,"o":["use","used","using","uses"],"a":"use","section":"6. Complete the sentences with the correct form of the word(s) in brackets:"},{"id":25,"q":"2. If students ...... (be) more respectful, classroom management would have been easier.","singleCol":true,"o":["had been","are","were","is"],"a":"had been"},{"id":26,"q":"3. We ...... (should) make noise in the classroom.","singleCol":true,"o":["shouldn't","should","must","can"],"a":"shouldn't"},{"id":27,"q":"Hana : (1) .................... .","o":["I played video games.","I went to sleep early.","No, I didn't study.","It was a boring week."],"a":"I played video games.","section":"7. Complete the following dialog:","sectionType":"dialogue","dialogueContextHtml":"Farida and Hana are talking about video games.","preLines":["Farida : What did you do last weekend?"],"dialoguePrompt":"Hana : (1) .................... .","isDialogueItem":true},{"id":28,"q":"Hana : (2) .................... .","o":["Yes, he does.","No, he can't.","Yes, I do.","No, they aren't."],"a":"Yes, he does.","preLines":["Farida : Does your brother love video games?"],"dialoguePrompt":"Hana : (2) .................... .","isDialogueItem":true},{"id":29,"q":"Farida : (3) .................... ?","o":["Where did you play them","When do you sleep","Who is your teacher","Why did you leave"],"a":"Where did you play them","dialoguePrompt":"Farida : (3) .................... ?","postLines":["Hana : We played them at home."],"isDialogueItem":true},{"id":30,"q":"Hana : (4) .................... .","o":["Yes, I did.","No, we won't.","Yes, he is.","No, I haven't."],"a":"Yes, I did.","preLines":["Farida : Did you enjoy playing?"],"dialoguePrompt":"Hana : (4) .................... .","isDialogueItem":true},{"id":31,"q":"Farida : (5) .................... ?","o":["Can I join you next time","Did you buy a new TV","What is your name","Where is the school"],"a":"Can I join you next time","dialoguePrompt":"Farida : (5) .................... ?","postLines":["Hana : Sure. We'll be happy."],"isDialogueItem":true}];
     const LISTENING_TEXT_STR = "Listen carefully to the passage and answer the questions below.";
-    const FILL_BLANK_WORDS = ["relationships","plays","decisions","personal","influences"];
+    const FILL_BLANK_WORDS = ["relationships","identity","decisions","personal","plays"];
     const GAP_QUESTION_IDS = [5,6,7,8];
 
     window.stopAudio = function() {};
@@ -1940,12 +2009,21 @@ body.exam-locked-mode input.blank-input {
     window.renderContinuousExamPage = function() {
         const box = document.getElementById('exam-content');
         let h = '';
+        let inDialogueBox = false;
 
-        window.examQuestionsList.forEach(q => {
+        window.examQuestionsList.forEach((q, idx) => {
+            if(inDialogueBox && !q.isDialogueItem) {
+                h += `</div>`;
+                inDialogueBox = false;
+            }
+
             if(q.section) {
                 h += `<div class="section-header-banner"><i class="fas fa-edit"></i> ${q.section}</div>`;
 
                 if(q.sectionType === "gaps" && q.gapsPassageHtml) {
+                    h += `<div class="gaps-hint-note">
+                            <i class="fas fa-lightbulb"></i> ملحوظة: يمكنك الإجابة في الفراغات بثلاث طرق: <b>السحب والإفلات</b>، أو <b>النقل الآني</b> (اضغط على الكلمة ثم اضغط على الفراغ)، أو <b>الكتابة</b> مباشرة داخل الفراغ.
+                          </div>`;
                     h += `<div class="passage-box" id="gaps-section-box">
                             <div class="sticky-word-bank-wrapper">
                                 <div class="word-bank">
@@ -1963,7 +2041,9 @@ body.exam-locked-mode input.blank-input {
                 }
 
                 if(q.sectionType === "dialogue" && q.dialogueContextHtml) {
-                    h += `<div class="dialogue-context-line">${q.dialogueContextHtml}</div>`;
+                    h += `<div class="dialogue-unified-box">`;
+                    h += `<div class="dialogue-unified-context">${q.dialogueContextHtml}</div>`;
+                    inDialogueBox = true;
                 }
             }
 
@@ -1971,15 +2051,18 @@ body.exam-locked-mode input.blank-input {
                 h += `<div class="sub-section-banner">${q.subSection}</div>`;
             }
 
-            if(q.preLine) {
-                h += `<div class="dialogue-speech-line">${q.preLine}</div>`;
-            }
-
-            if(q.type !== 'gap') {
+            if(q.isDialogueItem) {
+                if(Array.isArray(q.preLines)) {
+                    q.preLines.forEach(line => {
+                        h += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+                if(q.dialoguePrompt) {
+                    h += `<div class="dialogue-unified-blank">${q.dialoguePrompt}</div>`;
+                }
                 let ansVal = userAnswers[q.id];
                 let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
-                h += `<div class="q-card" id="q-card-${q.id}">
-                        <div class="q-title">${q.q}</div>
+                h += `<div class="dialogue-options-card" id="q-card-${q.id}">
                         <div class="${gridClass}" id="opt-grid-${q.id}">
                             ${q.o.map((opt, oIdx) => {
                                 let isSel = (ansVal === opt);
@@ -1989,12 +2072,39 @@ body.exam-locked-mode input.blank-input {
                             }).join('')}
                         </div>
                       </div>`;
-            }
+                if(Array.isArray(q.postLines)) {
+                    q.postLines.forEach(line => {
+                        h += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+            } else {
+                if(q.preLine) {
+                    h += `<div class="dialogue-speech-line">${q.preLine}</div>`;
+                }
 
-            if(q.postLine) {
-                h += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                if(q.type !== 'gap') {
+                    let ansVal = userAnswers[q.id];
+                    let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
+                    h += `<div class="q-card" id="q-card-${q.id}">
+                            <div class="q-title">${q.q}</div>
+                            <div class="${gridClass}" id="opt-grid-${q.id}">
+                                ${q.o.map((opt, oIdx) => {
+                                    let isSel = (ansVal === opt);
+                                    return `<div class="opt ${isSel ? 'selected' : ''}" onclick="selectOpt(${q.id}, ${oIdx}, this)">
+                                                <span>${opt}</span>
+                                            </div>`;
+                                }).join('')}
+                            </div>
+                          </div>`;
+                }
+
+                if(q.postLine) {
+                    h += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                }
             }
         });
+
+        if(inDialogueBox) h += `</div>`;
 
         box.innerHTML = h;
         restoreGapInputsValues();
@@ -2252,7 +2362,12 @@ body.exam-locked-mode input.blank-input {
             </svg>`;
 
         let questionsHtml = "";
+        let inDialogueReport = false;
         allQs.forEach(q => {
+            if(inDialogueReport && !q.isDialogueItem) {
+                questionsHtml += `</div>`;
+                inDialogueReport = false;
+            }
             if(q.section) {
                 questionsHtml += `<div class="section-header-banner" style="margin-top:20px;">${q.section}</div>`;
 
@@ -2260,29 +2375,26 @@ body.exam-locked-mode input.blank-input {
                     questionsHtml += `<div class="passage-box" style="font-size:1rem;">${q.passageHtml}</div>`;
                 }
                 if(q.sectionType === "dialogue" && q.dialogueContextHtml) {
-                    questionsHtml += `<div class="dialogue-context-line">${q.dialogueContextHtml}</div>`;
+                    questionsHtml += `<div class="dialogue-unified-box"><div class="dialogue-unified-context">${q.dialogueContextHtml}</div>`;
+                    inDialogueReport = true;
                 }
             }
             if(q.subSection) {
                 questionsHtml += `<div class="sub-section-banner">${q.subSection}</div>`;
             }
-            if(q.preLine) {
-                questionsHtml += `<div class="dialogue-speech-line">${q.preLine}</div>`;
-            }
 
             let stAns = (ansMap && ansMap[q.id] ? String(ansMap[q.id]).trim() : "");
             let isCorrect = (stAns.toLowerCase() === String(q.a).trim().toLowerCase());
 
-            if(q.type === 'gap') {
-                questionsHtml += `
-                    <div class="q-card" style="padding:15px; border-color:${isCorrect ? '#10b981' : '#ef4444'};">
-                        <div class="q-title" style="font-size:1.05rem;">${q.q}</div>
-                        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                            <div class="opt correct-opt" style="flex:1; min-width:180px;">الإجابة الصحيحة: ${q.a} ✓</div>
-                            ${!isCorrect ? `<div class="opt wrong-opt" style="flex:1; min-width:180px;">إجابة الطالب: ${stAns || 'لم يُجب'} ✗</div>` : ''}
-                        </div>
-                    </div>`;
-            } else {
+            if(q.isDialogueItem) {
+                if(Array.isArray(q.preLines)) {
+                    q.preLines.forEach(line => {
+                        questionsHtml += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+                if(q.dialoguePrompt) {
+                    questionsHtml += `<div class="dialogue-unified-blank">${q.dialoguePrompt}</div>`;
+                }
                 let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
                 let optsGridHtml = q.o.map(opt => {
                     let isOptCorrect = (opt.toLowerCase() === String(q.a).trim().toLowerCase());
@@ -2298,18 +2410,58 @@ body.exam-locked-mode input.blank-input {
                     }
                     return `<div class="${cls}"><span>${opt}</span> ${icon}</div>`;
                 }).join('');
-
-                questionsHtml += `
-                    <div class="q-card" style="padding:16px; border-color:${isCorrect ? 'rgba(16,185,129,0.5)' : 'rgba(239,68,68,0.5)'};">
-                        <div class="q-title" style="font-size:1.05rem;">${q.q}</div>
+                questionsHtml += `<div class="dialogue-options-card" style="border-color:${isCorrect ? 'rgba(16,185,129,0.55)' : 'rgba(239,68,68,0.55)'};">
                         <div class="${gridClass}">${optsGridHtml}</div>
                     </div>`;
-            }
+                if(Array.isArray(q.postLines)) {
+                    q.postLines.forEach(line => {
+                        questionsHtml += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+            } else {
+                if(q.preLine) {
+                    questionsHtml += `<div class="dialogue-speech-line">${q.preLine}</div>`;
+                }
 
-            if(q.postLine) {
-                questionsHtml += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                if(q.type === 'gap') {
+                    questionsHtml += `
+                        <div class="q-card" style="padding:15px; border-color:${isCorrect ? '#10b981' : '#ef4444'};">
+                            <div class="q-title" style="font-size:1.05rem;">${q.q}</div>
+                            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                                <div class="opt correct-opt" style="flex:1; min-width:180px;">الإجابة الصحيحة: ${q.a} ✓</div>
+                                ${!isCorrect ? `<div class="opt wrong-opt" style="flex:1; min-width:180px;">إجابة الطالب: ${stAns || 'لم يُجب'} ✗</div>` : ''}
+                            </div>
+                        </div>`;
+                } else {
+                    let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
+                    let optsGridHtml = q.o.map(opt => {
+                        let isOptCorrect = (opt.toLowerCase() === String(q.a).trim().toLowerCase());
+                        let isOptSelected = (opt.toLowerCase() === stAns.toLowerCase());
+                        let cls = "opt dimmed-opt";
+                        let icon = "";
+                        if(isOptCorrect) {
+                            cls = "opt correct-opt";
+                            icon = "<span>✓</span>";
+                        } else if(isOptSelected && !isOptCorrect) {
+                            cls = "opt wrong-opt";
+                            icon = "<span>✗</span>";
+                        }
+                        return `<div class="${cls}"><span>${opt}</span> ${icon}</div>`;
+                    }).join('');
+
+                    questionsHtml += `
+                        <div class="q-card" style="padding:16px; border-color:${isCorrect ? 'rgba(16,185,129,0.5)' : 'rgba(239,68,68,0.5)'};">
+                            <div class="q-title" style="font-size:1.05rem;">${q.q}</div>
+                            <div class="${gridClass}">${optsGridHtml}</div>
+                        </div>`;
+                }
+
+                if(q.postLine) {
+                    questionsHtml += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                }
             }
         });
+        if(inDialogueReport) questionsHtml += `</div>`;
 
         return `
             <div class="report-card-dark">
@@ -2619,13 +2771,21 @@ body.exam-locked-mode input.blank-input {
         if(!bankContainer) return;
         let allQs = getMasterQuestionsList();
         let h = "";
+        let inDialogueBank = false;
 
         allQs.forEach(q => {
+            if(inDialogueBank && !q.isDialogueItem) {
+                h += `</div>`;
+                inDialogueBank = false;
+            }
             if(q.section) {
                 h += `<div class="section-header-banner">${q.section}</div>`;
 
                 if(q.sectionType === "gaps" && q.gapsPassageHtml) {
                     const readonlyPassage = q.gapsPassageHtml.replace(/<input[^>]*>/g, '<span class="target-word">......</span>');
+                    h += `<div class="gaps-hint-note">
+                            <i class="fas fa-lightbulb"></i> ملحوظة: يمكنك الإجابة في الفراغات بثلاث طرق: <b>السحب والإفلات</b>، أو <b>النقل الآني</b> (اضغط على الكلمة ثم اضغط على الفراغ)، أو <b>الكتابة</b> مباشرة داخل الفراغ.
+                          </div>`;
                     h += `<div class="passage-box">
                             <div class="word-bank" style="margin-bottom: 12px;">
                                 ${FILL_BLANK_WORDS.map(w => `<div class="drag-word" style="cursor:default;">${w}</div>`).join('')}
@@ -2639,24 +2799,23 @@ body.exam-locked-mode input.blank-input {
                     h += `<div class="passage-box">${q.passageHtml}</div>`;
                 }
                 if(q.sectionType === "dialogue" && q.dialogueContextHtml) {
-                    h += `<div class="dialogue-context-line">${q.dialogueContextHtml}</div>`;
+                    h += `<div class="dialogue-unified-box"><div class="dialogue-unified-context">${q.dialogueContextHtml}</div>`;
+                    inDialogueBank = true;
                 }
             }
             if(q.subSection) {
                 h += `<div class="sub-section-banner">${q.subSection}</div>`;
             }
-            if(q.preLine) {
-                h += `<div class="dialogue-speech-line">${q.preLine}</div>`;
-            }
 
-            if(q.type === 'gap') {
-                h += `<div class="q-card" style="padding:15px;">
-                        <div class="q-title">${q.q}</div>
-                        <div class="opt ${teacherAnswersVisible ? 'correct-opt' : ''}" style="max-width:320px;">
-                            ${teacherAnswersVisible ? `الإجابة الصحيحة: ${q.a} ✓` : 'اضغط (إظهار/إخفاء حلول الاختبار) لكشف الكلمة'}
-                        </div>
-                      </div>`;
-            } else {
+            if(q.isDialogueItem) {
+                if(Array.isArray(q.preLines)) {
+                    q.preLines.forEach(line => {
+                        h += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+                if(q.dialoguePrompt) {
+                    h += `<div class="dialogue-unified-blank">${q.dialoguePrompt}</div>`;
+                }
                 let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
                 let optsHtml = q.o.map((opt, oIdx) => {
                     let isCorrect = (opt.toLowerCase() === String(q.a).trim().toLowerCase());
@@ -2669,16 +2828,51 @@ body.exam-locked-mode input.blank-input {
                             </div>`;
                 }).join('');
 
-                h += `<div class="q-card">
-                        <div class="q-title">${q.q}</div>
+                h += `<div class="dialogue-options-card">
                         <div class="${gridClass}">${optsHtml}</div>
                       </div>`;
-            }
+                if(Array.isArray(q.postLines)) {
+                    q.postLines.forEach(line => {
+                        h += `<div class="dialogue-unified-line">${line}</div>`;
+                    });
+                }
+            } else {
+                if(q.preLine) {
+                    h += `<div class="dialogue-speech-line">${q.preLine}</div>`;
+                }
 
-            if(q.postLine) {
-                h += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                if(q.type === 'gap') {
+                    h += `<div class="q-card" style="padding:15px;">
+                            <div class="q-title">${q.q}</div>
+                            <div class="opt ${teacherAnswersVisible ? 'correct-opt' : ''}" style="max-width:320px;">
+                                ${teacherAnswersVisible ? `الإجابة الصحيحة: ${q.a} ✓` : 'اضغط (إظهار/إخفاء حلول الاختبار) لكشف الكلمة'}
+                            </div>
+                          </div>`;
+                } else {
+                    let gridClass = q.singleCol ? "options-grid single-col" : "options-grid";
+                    let optsHtml = q.o.map((opt, oIdx) => {
+                        let isCorrect = (opt.toLowerCase() === String(q.a).trim().toLowerCase());
+                        let cls = "opt";
+                        if(teacherAnswersVisible) {
+                            cls = isCorrect ? "opt correct-opt" : "opt dimmed-opt";
+                        }
+                        return `<div class="${cls}" onclick="setCorrectAnswerOverrideByIdx(${q.id}, ${oIdx})" title="اضغط لاعتماد هذا الاختيار كإجابة صحيحة">
+                                    <span>${opt}</span> ${teacherAnswersVisible && isCorrect ? '<span>✓</span>' : ''}
+                                </div>`;
+                    }).join('');
+
+                    h += `<div class="q-card">
+                            <div class="q-title">${q.q}</div>
+                            <div class="${gridClass}">${optsHtml}</div>
+                          </div>`;
+                }
+
+                if(q.postLine) {
+                    h += `<div class="dialogue-speech-line">${q.postLine}</div>`;
+                }
             }
         });
+        if(inDialogueBank) h += `</div>`;
 
         bankContainer.innerHTML = h;
     }
